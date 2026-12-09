@@ -11,7 +11,7 @@ const REASONS = [['molestie', 'Molestie o insulti'], ['spam', 'Spam o pubblicit�
   ['profilo_falso', 'Profilo falso'], ['minorenne', 'Sembra minorenne'], ['altro', 'Altro']];
 const TEAMS = [['rossa', '#ff4d5e'], ['blu', '#3d8bff'], ['verde', '#2ecc71'], ['gialla', '#ffc83d']];
 
-export const L = {open: null, people: [], pokes: {incoming: [], outgoing: []}, quizzes: [], king: null, kingErr: '', blocks: null, at: 0, busy: false};
+export const L = {claims: [], open: null, people: [], pokes: {incoming: [], outgoing: []}, quizzes: [], king: null, kingErr: '', blocks: null, at: 0, busy: false};
 let pollT = null, tags = new Set(), seenAccepted = new Set();
 const C = () => ctx();
 const f = k => !!(MP.feat && MP.feat[k]);
@@ -26,6 +26,7 @@ export async function refreshHere(force) {
   jobs.push(f('open') ? be.myOpen().then(v => { L.open = v; }) : null);
   jobs.push(f('open') ? be.myPokes().then(v => { L.pokes = v || {incoming: [], outgoing: []}; }) : null);
   jobs.push(f('quiz') ? be.quizActive().then(v => { L.quizzes = v || []; }) : null);
+  jobs.push(f('redeem') ? be.myClaims().then(async v => { L.claims = v || []; if (L.claims.some(c => c.refunded)) { const p = await be.myProfile(MP.uid); if (p && MP.profile && p.credits !== MP.profile.credits) { MP.profile = p; C().renderHUD(); } } }, () => {}) : null);
   jobs.push(f('king') ? be.king(pid).then(v => { L.king = v; L.kingErr = ''; }, e => { L.king = null; L.kingErr = e.message; }) : null);
   await Promise.allSettled(jobs.filter(Boolean));
   if (L.open && f('open')) { try { L.people = await be.openPeople(); } catch (_) { L.people = []; } } else L.people = [];
@@ -42,8 +43,42 @@ export function startHerePoll() {
   pollT = setInterval(() => { if (document.visibilityState === 'visible' && MP.herePlace) refreshHere(); }, 6000);
 }
 export function stopHerePoll() { clearInterval(pollT); pollT = null; }
-export function resetHere() { Object.assign(L, {open: null, people: [], pokes: {incoming: [], outgoing: []}, quizzes: [], king: null, kingErr: ''}); }
+export function resetHere() { Object.assign(L, {claims: [], open: null, people: [], pokes: {incoming: [], outgoing: []}, quizzes: [], king: null, kingErr: ''}); }
 
+/* ================= BUONO (codice + QR + 15 minuti) ================= */
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+let cdT = null;
+function tickCountdowns() {
+  document.querySelectorAll('[data-cd]').forEach(e => { const ms = new Date(e.dataset.cd) - Date.now(); e.textContent = ms > 0 ? 'scade tra ' + mmss(ms) : 'scaduto'; });
+  const box = document.getElementById('clmBox');
+  if (box) {
+    const ms = new Date(box.dataset.exp) - Date.now(), t = document.getElementById('clmT');
+    if (t) t.textContent = ms > 0 ? mmss(ms) : '00:00';
+    box.classList.toggle('warn', ms > 0 && ms < 120000);
+    if (ms <= 0 && !box.classList.contains('dead')) {
+      box.classList.add('dead'); const h = document.getElementById('clmHint'); if (h) h.textContent = 'Buono scaduto: i crediti sono stati restituiti.';
+      MP.be && MP.be.myClaims().then(v => { L.claims = v || []; }).catch(() => {});
+      MP.be && MP.be.myProfile(MP.uid).then(p => { if (p) { MP.profile = p; C().renderHUD(); } }).catch(() => {});
+    }
+  }
+  if (!document.querySelector('[data-cd]') && !box) { clearInterval(cdT); cdT = null; }
+}
+export const startCountdowns = () => { if (!cdT) cdT = setInterval(tickCountdowns, 1000); tickCountdowns(); };
+async function showClaim(c, r) {
+  const {qrSVG, appUrl} = await import('./qr.js');
+  const link = `${appUrl()}locali.html#r=${encodeURIComponent(c.code)}&v=${encodeURIComponent(c.venue_id || '')}`;
+  const act = c.state === 'attivo';
+  C().modal(`<div class="k">${esc(c.venue_name || (venueOf(MP.herePlace && MP.herePlace.id) || {}).name || 'Buono')}</div><div class="h2">${esc(c.title)}</div><p class="mu">${esc(c.reward || '')}</p>
+    <div id="clmBox" class="clm ${act ? '' : 'dead'}" data-exp="${esc(c.expires_at)}">
+      <div class="claimcode">${esc(c.code)}</div>
+      <div class="clm-qr">${qrSVG(link)}</div>
+      <div class="clm-t"><span id="clmT">--:--</span><small>per mostrarlo</small></div></div>
+    <p class="mu sm" id="clmHint">${act ? 'Mostra il codice (o fai scansionare il QR) al bancone: lo staff lo convalida con un tap. Vale una volta sola.' : c.state === 'usato' ? 'Buono già usato.' : 'Buono scaduto: i crediti sono stati restituiti.'}</p>
+    ${r && r.cost ? `<p class="mu sm">${cr('−' + r.cost)} spesi · te ne restano ${cr(r.total)}</p>` : ''}
+    ${act ? `<button class="btn ghost sm" data-act="mp:claimCancel" data-id="${esc(c.id)}">Annulla e riprendi i crediti</button>` : ''}
+    <button class="btn" data-act="modalClose">Chiudi</button>`);
+  startCountdowns();
+}
 /* ================= PULSANTE ⋯ (Segnala / Blocca) ================= */
 export function safetyBtn({uid = '', handle = '', nick = '', c = 'presenza'}) {
   if (!uid && !handle) return '';
@@ -115,8 +150,16 @@ export function viewHere() {
   // offerte ed eventi del locale
   if (v && (v.offers.length || v.events.length)) {
     h += `<div class="k mt">Dal locale</div>`;
-    h += v.offers.map(o => `<div class="offer"><div><b>${esc(o.title)}</b><div class="mu sm">${esc(o.reward || '')}${o.needs_people > 1 ? ` · venite in ${o.needs_people}` : ''}${o.credits ? ` · +${o.credits} crediti` : ''}</div></div>
-      <button class="btn sm" data-act="mp:claim" data-id="${o.id}" ${ver ? '' : 'disabled title="Serve il check-in col QR"'}>Riscatta</button></div>`).join('');
+    const have = (MP.profile && MP.profile.credits) || 0, red = f('redeem');
+    h += v.offers.map(o => {
+      const cost = red ? (o.cost || 0) : 0, short = cost > have, act = L.claims.find(c => c.state === 'attivo' && c.title === o.title);
+      const lab = act ? 'Mostra codice' : cost ? `${cost} crediti` : 'Riscatta';
+      return `<div class="offer"><div><b>${esc(o.title)}</b><div class="mu sm">${esc(o.reward || '')}${o.needs_people > 1 ? ` · venite in ${o.needs_people}` : ''}${!red && o.credits ? ` · +${o.credits} crediti` : ''}${short && !act ? ` · ti mancano ${cost - have}` : ''}</div></div>
+      <button class="btn sm ${cost && !act ? 'coin' : ''}" data-act="${act ? 'mp:claimShow' : 'mp:claim'}" data-id="${act ? act.id : o.id}" data-cost="${cost}" data-t="${esc(o.title)}" ${(ver && !short) || act ? '' : `disabled title="${ver ? 'Crediti insufficienti' : 'Serve il check-in col QR'}"`}>${cost && !act ? `<i class="cn"></i>` : ''}${lab}</button></div>`;
+    }).join('');
+    if (L.claims.some(c => c.state === 'attivo')) startCountdowns();
+    const mine = L.claims.filter(c => c.state === 'attivo' && v.offers.every(o => o.title !== c.title));
+    h += mine.map(c => `<div class="offer"><div><b>${esc(c.title)}</b><div class="mu sm">Codice attivo · <span data-cd="${esc(c.expires_at)}">${new Date(c.expires_at) > Date.now() ? 'scade tra ' + mmss(new Date(c.expires_at) - Date.now()) : 'scaduto'}</span></div></div><button class="btn sm" data-act="mp:claimShow" data-id="${c.id}">Mostra codice</button></div>`).join('');
     h += v.events.map(e => `<div class="offer ev"><div><b>${esc(e.title)}</b><div class="mu sm">${fmtWhen(e.starts_at)}${e.details ? ' · ' + esc(e.details) : ''}</div></div><span class="chip">${esc(e.kind)}</span></div>`).join('');
   }
   // saluti e sfide in arrivo
@@ -266,15 +309,21 @@ export async function handleLive(a, el) {
       return true;
     }
     case 'mp:claim': {
-      const pos = C().userPos();
+      const pos = C().userPos(), cost = +el.dataset.cost || 0, t = el.dataset.t || 'questa offerta';
+      if (cost > 0 && !await C().ask(`Spendere ${cost} crediti per «${t}»? Ti do un codice valido 15 minuti da mostrare al bancone.`, `Spendi ${cost}`)) return true;
       try {
         const r = await be.claimOffer(id, pos ? pos[0] : null, pos ? pos[1] : null);
         if (r.total != null) MP.profile.credits = r.total;
-        C().modal(`<div class="k">Offerta riscattata</div><div class="h2">${esc(r.title)}</div><p>${esc(r.reward || '')}</p>
-          <div class="claimcode">${esc(r.code)}</div><p class="mu sm">Mostra questo codice al bancone: lo staff lo convalida dal pannello del locale. Vale oggi.</p>
-          ${r.credits ? `<p>${cr('+' + r.credits)} crediti</p>` : ''}<button class="btn" data-act="modalClose">Fatto</button>`);
-        C().renderHUD();
+        try { L.claims = await be.myClaims(); } catch (_) {}
+        showClaim(L.claims.find(c => c.id === r.claim_id) || {id: r.claim_id, code: r.code, title: r.title, reward: r.reward, cost: r.cost, state: 'attivo', expires_at: r.expires_at || new Date(Date.now() + 15 * 6e4).toISOString(), venue_id: ''}, r);
+        C().renderHUD(); C().renderIfView(['here', 'group']);
       } catch (e) { C().toast(e.message, 'err'); }
+      return true;
+    }
+    case 'mp:claimShow': { const c = L.claims.find(x => x.id === id); if (c) showClaim(c); return true; }
+    case 'mp:claimCancel': {
+      if (!await C().ask('Annullare il buono e riavere i crediti?', 'Annulla buono', true)) return true;
+      try { const r = await be.cancelClaim(id); if (r.total != null) MP.profile.credits = r.total; C().closeModal(); L.claims = await be.myClaims(); C().toast('Buono annullato: crediti restituiti'); C().renderHUD(); C().renderIfView(['here', 'group']); } catch (e) { C().toast(e.message, 'err'); }
       return true;
     }
     case 'mp:qnew': try { const sid = await be.quizCreate(el.dataset.v); await refreshHere(true); openQuiz(sid); } catch (e) { C().toast(e.message, 'err'); } return true;

@@ -22,10 +22,15 @@ Costo: **0 €**. Il piano Free di Supabase basta (2 progetti gratis; un progett
 3. **Run**. Deve finire con *Success. No rows returned*.
    Lo script si può rieseguire senza danni (ad esempio dopo un aggiornamento).
 
-## 3. Accesso degli utenti
-**Authentication → Sign In / Providers**
-- **Email**: lasciala attiva (è già attiva). Lascia acceso *Confirm email*. Il «magic link» funziona già con il modello di default.
-- **Allow anonymous sign-ins**: attivalo se vuoi il tasto **«Gioca subito senza email»** (consigliato, vedi il punto 4). L'account vive solo su quel telefono.
+## 3. Accesso degli utenti (account che restano salvati)
+L'app fa entrare **subito come ospite** (accesso anonimo). Appena si guadagna il primo credito o si entra in un gruppo propone **«Salva il tuo account»** con Google o con l'email + **codice a 6 cifre** (niente link: funziona anche nell'app Android). Su un nuovo telefono si accede con lo stesso metodo e si ritrova tutto.
+
+**Authentication → Sign In / Providers** (tutte da attivare nel pannello)
+- **Allow anonymous sign-ins**: ON (è l'ingresso come ospite).
+- **Allow manual linking**: ON (serve a «Continua con Google» per collegare l'ospite senza perdere crediti e gruppi).
+- **Email**: attiva, *Confirm email* acceso.
+
+**Authentication → Emails → Templates**: nei modelli **«Confirm email change»** (salvataggio dell'ospite) e **«Magic Link»** (accesso su un nuovo telefono) aggiungi il codice, ad esempio: `Il tuo codice Rione: <b>{{ .Token }}</b>` (puoi lasciare anche il link). Senza `{{ .Token }}` l'email arriva ma il codice non c'è.
 
 **Authentication → URL Configuration**
 - **Site URL**: `https://mat689471.github.io/rione/`
@@ -34,7 +39,7 @@ Costo: **0 €**. Il piano Free di Supabase basta (2 progetti gratis; un progett
 ## 4. ⚠️ Email: il limite da conoscere
 Il servizio email incluso in Supabase **manda i link solo agli indirizzi dei membri del team del progetto** (cioè il tuo) e al massimo **2 email all'ora**. Per tutti gli altri (Giulia, famiglia, amici) l'email con il link **non parte** (errore «Email address not authorized»).
 Puoi scegliere una di queste strade, tutte gratuite:
-- **A. «Gioca subito senza email»** (accesso anonimo, punto 3): funziona subito, per chiunque. Se però si cancellano i dati del browser, l'account va perso.
+- **A. Ospite** (accesso anonimo, punto 3): funziona subito, per chiunque, ma non manda email. Il salvataggio dell'account però richiede l'email (o Google): con il servizio incluso i codici arrivano solo ai membri del team e ~2 all'ora.
 - **B. SMTP personale**: **Authentication → Emails → SMTP Settings** → *Enable custom SMTP*. Per esempio:
   - Gmail con una «password per le app» (host `smtp.gmail.com`, porta 465, utente = il tuo Gmail, ~500 email al giorno);
   - oppure Brevo, piano gratuito (300 email al giorno).
@@ -47,7 +52,7 @@ Puoi scegliere una di queste strade, tutte gratuite:
 2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
    - Authorized JavaScript origins: `https://mat689471.github.io`
    - Authorized redirect URIs: quello che Supabase mostra in **Authentication → Sign In / Providers → Google** (è del tipo `https://<id-progetto>.supabase.co/auth/v1/callback`).
-3. Copia Client ID e Client Secret in **Supabase → Google** → *Enable* → Save. Il pulsante «Accedi con Google» c'è già nell'app.
+3. Copia Client ID e Client Secret in **Supabase → Google** → *Enable* → Save. Il pulsante «Continua con Google» compare da solo nell'app appena il provider è attivo (finché è spento resta nascosto). **Callback da inserire in Google Cloud**: `https://btrlvchvdigqfodemzrq.supabase.co/auth/v1/callback`; poi, su Supabase, ricorda «Allow manual linking» (punto 3).
 
 ## 6. (Facoltativo) Pulizia automatica delle presenze
 Le presenze scadute (oltre 30 minuti) sono già ignorate da tutte le funzioni. Se vuoi anche cancellarle fisicamente:
@@ -73,7 +78,7 @@ La chiave pubblica **può** stare nel sito: è fatta per questo, e i dati li pro
 **MAI** usare la chiave `service_role` / `secret`: scavalca tutte le regole di privacy.
 
 ## 9. Pubblica
-1. In `sw.js` alza la versione: `const VER = 'rione-v3-0';` (un numero nuovo **a ogni** pubblicazione, altrimenti i telefoni tengono i file vecchi in cache).
+1. In `sw.js` alza la versione: `const VER = 'rione-v3-1';` (un numero nuovo **a ogni** pubblicazione, altrimenti i telefoni tengono i file vecchi in cache).
 2. Copia nel repo pubblicato ed esegui il push:
 ```bash
 cd /workspace/missioni/v2

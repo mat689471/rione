@@ -5,6 +5,8 @@ import {useBackend} from './store.js';
 import {ic, COIN, cr} from './icons.js';
 import {CATS, distM} from './places.js';
 import {hasCloud, features} from './rest.js';
+import {viewLogin, accountCard, handleAccount, initAccount, maybeSavePrompt, readAuthError, autoGuest, A} from './account.js';
+export {autoGuest};
 import {handleLive, safetyBtn, blocksSection, refreshHere, resetHere, stopHerePoll, notReady} from './live.js';
 
 export const ROLES = [['amico', 'Amico'], ['amica', 'Amica'], ['fidanzata', 'Fidanzata'], ['fidanzato', 'Fidanzato'], ['moglie', 'Moglie'], ['marito', 'Marito'],
@@ -59,6 +61,7 @@ export async function initMP(c) {
     return false;
   }
   MP.enabled = true;
+  initAccount(); readAuthError();
   features().then(f => { MP.feat = f || {}; C.render(); });
   // supabase-js (≈190 KB) si carica solo se serve: account già aperto, invito, QR, ritorno dal link email
   let hasAuth = false; try { hasAuth = !!localStorage.getItem('missioni.auth'); } catch (_) {}
@@ -67,6 +70,7 @@ export async function initMP(c) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && MP.be) { heartbeat(false); refreshAll(); } });
   return true;
 }
+export async function signOutQuiet() { stopLive(); clearFriends(); try { await MP.be.signOut(); } catch (_) {} MP.uid = null; MP.session = null; MP.profile = null; MP.groups = []; MP.missions = []; MP.herePlace = null; MP.here = []; resetHere(); C.render(); }
 let connP = null;
 export function connect() {
   if (connP) return connP;
@@ -82,8 +86,9 @@ export function connect() {
     .finally(() => { MP.connecting = false; C.render(); });
   return connP;
 }
-async function setSession(session) {
+export async function setSession(session) {
   const uid = session && session.user ? session.user.id : null;
+  if (uid && uid === MP.uid) MP.session = session;     // stesso utente (es. ospite diventato account): aggiorno la sessione
   if (uid === MP.uid && MP.profile) return;
   MP.session = session; MP.uid = uid;
   if (!uid) { MP.profile = null; MP.groups = []; clearFriends(); stopLive(); C.render(); if (MP.pendingQR && !MP.qrAsked) { MP.qrAsked = true; C.go('group'); } return; }
@@ -150,6 +155,7 @@ async function refreshAll() {
     MP.err = '';
   } catch (e) { MP.err = e.message; console.warn('[mp] refresh', e); }
   drawFriends(); C.refreshCard(); C.renderIfView(['group', 'list', 'here']); C.renderHUD();
+  maybeSavePrompt();
 }
 const scheduleRefresh = (ms = 700) => { clearTimeout(refreshT); refreshT = setTimeout(refreshAll, ms); };
 function startLive() {
@@ -290,15 +296,7 @@ export function viewGroup() {
     return `<div class="k">Gruppo</div><div class="h1">Gioca con gli amici</div>
       ${MP.connErr ? `<div class="warn">${ic('alert')}<div>${esc(MP.connErr)}</div></div><button class="btn" data-act="mp:connect">Riprova</button>` : '<p class="mu">Collegamento al gioco online…</p>'}`;
   }
-  if (!MP.uid) return `<div class="k">Gruppo</div><div class="h1">Gioca con gli amici</div>
-    ${MP.pendingQR ? `<div class="okbox">${ic('pin')} <div>Hai inquadrato il QR di un locale. Accedi (anche senza email) e il check-in parte da solo.</div></div>` : ''}
-    <p class="mu">Accedi per creare un gruppo (famiglia, amici, squadra), vedervi sulla mappa, sapere chi c'è nei posti e giocare ai quiz nei locali.</p>
-    ${MP.sentEmail ? `<div class="okbox">${ic('mail')} <div>Link inviato a <b>${esc(MP.sentEmail)}</b>. Aprilo da questo telefono per entrare.</div></div>` : ''}
-    <div class="fld"><label class="k" for="mpEmail">Email</label><input id="mpEmail" class="in" type="email" inputmode="email" autocomplete="email" placeholder="nome@esempio.it"></div>
-    <button class="btn" data-act="mp:email">${ic('mail')} Mandami il link di accesso</button>
-    <button class="btn ghost mt8" data-act="mp:google">Accedi con Google</button>
-    <button class="btn txt mt8" data-act="mp:anon">Gioca subito senza email</button>
-    <p class="mu sm mt">Niente password: ricevi un link via email. «Senza email» crea un account solo su questo telefono (se cancelli i dati del browser lo perdi). La posizione si condivide solo col tuo gruppo e solo con l'app aperta. <a class="lnk" href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></p>`;
+  if (!MP.uid) return viewLogin();
   if (MP.needProfile || !MP.profile) {
     if (!MP.draftAvatar) MP.draftAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
     const av = MP.draftAvatar;
@@ -307,7 +305,8 @@ export function viewGroup() {
       <div class="fld"><label class="k" for="mpNick">Nickname</label><input id="mpNick" class="in" maxlength="24" placeholder="es. Mattia" value="${esc(MP.draftNick || '')}"></div>
       <div class="fld"><div class="k">Avatar</div><div class="avgrid">${AVATARS.map(a => `<button class="${a === av ? 'on' : ''}" data-act="mp:av" data-v="${a}">${a}</button>`).join('')}</div>
       <button class="btn txt sm" data-act="mp:avrand">${ic('refresh')} A caso</button></div>
-      <button class="btn" data-act="mp:saveProfile">Salva e continua</button>`;
+      <button class="btn" data-act="mp:saveProfile">Salva e continua</button>
+      ${A.guestFail === '' && MP.session && MP.session.user && MP.session.user.is_anonymous ? `<button class="btn txt sm mt8" data-act="mp:wantLogin">Ho già un account: accedi</button>` : ''}`;
   }
   const p = MP.profile;
   const groups = MP.groups.map(g => {
@@ -326,12 +325,13 @@ export function viewGroup() {
   return `<div class="k">Gruppo</div>
     <div class="me-row">${avatarHTML(p.avatar, MP.uid, 'big')}<div><div class="h2" style="margin:0">${esc(p.nickname)}</div>
       <div class="mu sm">${cr(p.credits)} crediti · ${MP.live === 'realtime' ? 'aggiornamenti in tempo reale' : 'aggiornamento ogni 15 s'}</div></div></div>
-    <label class="tog ghostt"><input type="checkbox" data-mp="ghost" ${p.ghost ? 'checked' : ''}> <span>${ic('ghost', 'sm')} Modalità Fantasma <small>(nessuno vede dove sei né in quale posto)</small></span></label>
+    <label class="tog ghostt"><input type="checkbox" data-mp="ghost" ${p.ghost ? 'checked' : ''}> <span><b>${ic('ghost', 'sm')} Modalità Fantasma</b><small>Nessuno vede dove sei né in quale posto</small></span></label>
+    ${accountCard()}
     ${MP.herePlace ? `<div class="okbox">${ic('pin')} <div>Sei dentro <b>${esc(MP.herePlace.name || 'un posto')}</b>${MP.here.length > 1 ? ` con altri ${MP.here.length - 1}` : ''}</div></div>` : ''}
     ${MP.err ? `<div class="warn">${ic('alert')}<div>${esc(MP.err)}</div></div>` : ''}
     ${MP.pendingQR && MP.qrFail ? `<div class="warn">${ic('alert')}<div>Check-in col QR non riuscito: ${esc(MP.qrFail === 'gps' ? 'serve il GPS' : MP.qrFail)}</div></div><button class="btn sm" data-act="mp:qrRetry">Riprova il check-in</button>` : ''}
     ${MP.profile.banned ? `<div class="warn">${ic('alert')}<div>Account sospeso dopo una segnalazione: non puoi usare le funzioni social.</div></div>` : ''}
-    ${groups || '<p class="mu">Non sei ancora in un gruppo. Creane uno e invita amici o famiglia, oppure entra con un codice.</p>'}
+    ${groups || `<div class="empty">${ic('users', 'big')}<h3>Il tuo gruppo</h3><p>Crea un gruppo con amici o famiglia: vi vedete sulla mappa, sapete chi c'è nei posti e prendete crediti doppi insieme.</p></div>`}
     <div class="two mt"><button class="btn sm" data-act="mp:create">${ic('plus')} Crea gruppo</button><button class="btn ghost sm" data-act="mp:join">Entra con codice</button></div>
     ${blocksSection()}
     <button class="btn txt sm mt" data-act="mp:logout">Esci dall'account</button>
@@ -343,12 +343,12 @@ function memberCard(m) {
   const online = m.loc_at && Date.now() - new Date(m.loc_at).getTime() < ONLINE_MS;
   const status = me ? 'tu' : m.lat == null ? 'posizione nascosta' : online ? (m.place_name ? 'dentro ' + m.place_name : 'online') : 'visto ' + ago(m.loc_at);
   return `<div class="mcard2 ${online ? 'on' : ''}">
-    ${avatarHTML(m.avatar, m.user_id)}<i class="dot ${online ? 'on' : ''}"></i>
-    <div class="mc2-main"><b>${esc(m.nickname)}${m.is_admin ? ' <small class="mu">admin</small>' : ''}</b><div class="mu sm">${esc(status)}</div></div>
-    ${me ? '' : `<div class="mc2-r"><select class="in rsel" data-mp="role" data-uid="${m.user_id}" aria-label="Chi è per te">
+    <div class="mc2-top">${avatarHTML(m.avatar, m.user_id)}<i class="dot ${online ? 'on' : ''}"></i>
+      <div class="mc2-main"><b>${esc(m.nickname)}${m.is_admin ? ' <small class="role-tag">admin</small>' : ''}</b><div class="mu sm">${esc(status)}</div></div>
+      ${me ? '' : `<div class="mc2-acts">${m.lat != null ? `<button class="chipbtn" data-act="mp:show" data-uid="${m.user_id}">${ic('pin', 'sm')} Mappa</button>` : ''}${safetyBtn({uid: m.user_id, nick: m.nickname, c: 'gruppo'})}</div>`}</div>
+    ${me ? '' : `<div class="mc2-role"><select class="in rsel" data-mp="role" data-uid="${m.user_id}" aria-label="Chi è per te">
         <option value="">Chi è per te?</option>${ROLES.map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        ${m.role === 'altro' ? `<input class="in rcust" data-mp="custom" data-uid="${m.user_id}" maxlength="24" placeholder="es. cugino" value="${esc(m.custom_label || '')}">` : ''}
-        ${m.lat != null ? `<button class="lnk" data-act="mp:show" data-uid="${m.user_id}">mappa</button>` : ''}${safetyBtn({uid: m.user_id, nick: m.nickname, c: 'gruppo'})}</div>`}
+        ${m.role === 'altro' ? `<input class="in rcust" data-mp="custom" data-uid="${m.user_id}" maxlength="24" placeholder="es. cugino" value="${esc(m.custom_label || '')}">` : ''}</div>`}
   </div>`;
 }
 function missionRow(m) {
@@ -364,17 +364,10 @@ export async function handle(a, el) {
   const id = el.dataset.id;
   if (a === 'mp:connect') { MP.connErr = ''; connect(); C.render(); return true; }
   if (!MP.be) { await connect(); if (!MP.be) return true; }
+  if (await handleAccount(a, el)) return true;
   if (await handleLive(a, el)) return true;
   switch (a) {
     case 'mp:qrRetry': MP.qrFail = ''; qrCheckin(); return true;
-    case 'mp:email': {
-      const v = (document.querySelector('#mpEmail') || {}).value || '';
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())) { C.toast('Email non valida', 'err'); return true; }
-      try { await MP.be.signInEmail(v.trim()); MP.sentEmail = v.trim(); C.render(); } catch (e) { C.toast(e.message, 'err'); }
-      return true;
-    }
-    case 'mp:anon': try { const r = await MP.be.signInAnon(); await setSession(r && r.session); } catch (e) { C.toast('Accesso senza email non attivo: usa l\'email', 'err'); } return true;
-    case 'mp:google': try { await MP.be.signInGoogle(); } catch (e) { C.toast('Accesso con Google non ancora attivo: usa l\'email', 'err'); } return true;
     case 'mp:av': MP.draftNick = (document.querySelector('#mpNick') || {}).value; MP.draftAvatar = el.dataset.v; C.render(); return true;
     case 'mp:avrand': MP.draftNick = (document.querySelector('#mpNick') || {}).value; MP.draftAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]; C.render(); return true;
     case 'mp:saveProfile': {
@@ -388,7 +381,7 @@ export async function handle(a, el) {
       const anon = MP.session && MP.session.user && MP.session.user.is_anonymous;
       if (!await C.ask(anon ? 'Account senza email: se esci perdi crediti e gruppi per sempre. Uscire?' : 'Uscire dall\'account?', 'Esci', true)) return true;
     }
-      stopLive(); clearFriends(); await MP.be.signOut(); MP.uid = null; MP.profile = null; MP.groups = []; C.render(); return true;
+      A.want = true; A.code = null; await signOutQuiet(); return true;
     case 'mp:create': {
       const name = await C.prompt('Nome del gruppo', 'Famiglia, Amici del calcetto…');
       if (!name) return true;

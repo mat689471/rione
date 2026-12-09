@@ -1,0 +1,125 @@
+# Domande del quiz al locale. Formato: categoria|domanda|RISPOSTA GIUSTA|sbagliata|sbagliata|sbagliata
+Geografia|Qual è il fiume più lungo d'Italia?|Po|Tevere|Adige|Arno
+Geografia|Qual è il capoluogo della Toscana?|Firenze|Siena|Pisa|Lucca
+Geografia|Quale vulcano domina il golfo di Napoli?|Vesuvio|Etna|Stromboli|Vulcano
+Geografia|Qual è il lago più grande d'Italia?|Lago di Garda|Lago Maggiore|Lago di Como|Lago Trasimeno
+Geografia|In quale regione si trova Massa?|Toscana|Liguria|Emilia-Romagna|Umbria
+Geografia|Qual è la vetta più alta delle Alpi?|Monte Bianco|Cervino|Monte Rosa|Gran Paradiso
+Geografia|Quale mare bagna Venezia?|Adriatico|Tirreno|Ionio|Ligure
+Geografia|Qual è la regione più grande d'Italia per superficie?|Sicilia|Piemonte|Sardegna|Lombardia
+Geografia|Qual è il capoluogo della Puglia?|Bari|Lecce|Taranto|Foggia
+Geografia|Quale stato indipendente si trova dentro Roma?|Città del Vaticano|San Marino|Monaco|Andorra
+Geografia|Qual è la capitale della Spagna?|Madrid|Barcellona|Siviglia|Valencia
+Geografia|Qual è il fiume che attraversa Roma?|Tevere|Arno|Po|Aniene
+Geografia|In quale città si trova la Torre pendente?|Pisa|Firenze|Lucca|Bologna
+Geografia|Qual è il capoluogo della Sardegna?|Cagliari|Sassari|Olbia|Nuoro
+Geografia|Qual è il continente più grande?|Asia|Africa|America|Europa
+Geografia|Qual è la capitale dell'Australia?|Canberra|Sydney|Melbourne|Perth
+Geografia|Da quale montagna si estrae il celebre marmo di Carrara?|Alpi Apuane|Appennino tosco-emiliano|Dolomiti|Monti Sibillini
+Geografia|Quale oceano è il più grande?|Pacifico|Atlantico|Indiano|Artico
+Storia|In che anno è stata proclamata la Repubblica Italiana?|1946|1945|1948|1918
+Storia|Chi guidò la Spedizione dei Mille?|Giuseppe Garibaldi|Camillo Cavour|Giuseppe Mazzini|Vittorio Emanuele II
+Storia|In che anno Cristoforo Colombo arrivò in America?|1492|1498|1453|1515
+Storia|Quale città fu la prima capitale del Regno d'Italia?|Torino|Firenze|Roma|Milano
+Storia|In che anno cadde il Muro di Berlino?|1989|1991|1985|1979
+Storia|Chi fu il primo imperatore romano?|Augusto|Giulio Cesare|Nerone|Traiano
+Storia|Quale città fu distrutta dall'eruzione del Vesuvio nel 79 d.C.?|Pompei|Ostia|Paestum|Capua
+Storia|In che anno l'uomo è arrivato sulla Luna per la prima volta?|1969|1972|1965|1959
+Storia|Chi scrisse la Divina Commedia?|Dante Alighieri|Francesco Petrarca|Giovanni Boccaccio|Alessandro Manzoni
+Storia|In che anno è iniziata la Prima guerra mondiale?|1914|1915|1918|1939
+Storia|Quale civiltà costruì le piramidi di Giza?|Egizi|Maya|Sumeri|Persiani
+Storia|In che anno l'euro è entrato in circolazione come moneta?|2002|1999|2000|2004
+Storia|Chi dipinse la Cappella Sistina?|Michelangelo|Raffaello|Leonardo da Vinci|Caravaggio
+Storia|Come si chiamava la prima donna italiana nello spazio?|Samantha Cristoforetti|Rita Levi-Montalcini|Margherita Hack|Valentina Tereškova
+Cucina|Di quale città è tipico il pesto?|Genova|Napoli|Bologna|Torino
+Cucina|Qual è l'ingrediente principale della farinata?|Farina di ceci|Farina di mais|Farina di castagne|Semola
+Cucina|Quale formaggio si usa nella vera carbonara?|Pecorino romano|Parmigiano reggiano|Mozzarella|Gorgonzola
+Cucina|Quale carne si usa nella carbonara tradizionale?|Guanciale|Pancetta affumicata|Prosciutto cotto|Salsiccia
+Cucina|La pizza Margherita prende il nome da…|una regina|una pizzeria|un fiore|una cantante
+Cucina|Di quale regione è tipico il lardo di Colonnata?|Toscana|Liguria|Emilia-Romagna|Lombardia
+Cucina|Il tiramisù contiene tipicamente…|Mascarpone|Ricotta|Panna acida|Yogurt
+Cucina|Da quale regione viene il Parmigiano Reggiano?|Emilia-Romagna|Lombardia|Veneto|Piemonte
+Cucina|Cos'è il "testarolo" della Lunigiana?|Una sorta di pasta cotta nel testo|Un formaggio|Un dolce di castagne|Un salume
+Cucina|Con quale vitigno si fa il Chianti?|Sangiovese|Nebbiolo|Barbera|Montepulciano
+Cucina|Il risotto alla milanese è giallo grazie a…|Zafferano|Curcuma|Uova|Peperoni
+Cucina|Quale città è famosa per i tortellini?|Bologna|Napoli|Palermo|Trieste
+Cucina|Il cannolo è un dolce tipico di quale regione?|Sicilia|Campania|Calabria|Puglia
+Cucina|Il Barolo è un vino di quale regione?|Piemonte|Toscana|Veneto|Sicilia
+Cucina|Cosa sono gli "arancini"?|Palle di riso fritte|Dolci all'arancia|Frittelle di patate|Biscotti alle mandorle
+Cucina|Qual è la base dell'ossobuco?|Stinco di vitello|Coscia di maiale|Petto di pollo|Spalla d'agnello
+Sport|Quante volte l'Italia ha vinto i Mondiali di calcio?|4|3|5|2
+Sport|In quale anno l'Italia ha vinto gli Europei di calcio a Wembley?|2021|2016|2012|2024
+Sport|Quanti giocatori ha in campo una squadra di calcio?|11|10|9|12
+Sport|In quale sport si usa il "set" e il "tie-break"?|Tennis|Calcio|Rugby|Golf
+Sport|Come si chiama la corsa ciclistica a tappe italiana?|Giro d'Italia|Tour d'Italia|Coppa Italia|Milano-Sanremo
+Sport|Di che colore è la maglia del leader del Giro d'Italia?|Rosa|Gialla|Verde|Azzurra
+Sport|Quale scuderia di Formula 1 ha sede a Maranello?|Ferrari|Alfa Romeo|Maserati|Lamborghini
+Sport|Ogni quanti anni si tengono le Olimpiadi estive?|4|2|3|5
+Sport|In quale città si gioca il derby della Madonnina?|Milano|Torino|Roma|Genova
+Sport|Quanti punti vale un canestro da oltre l'arco nel basket?|3|2|4|1
+Sport|Quale tennista italiano ha vinto gli Australian Open nel 2024?|Jannik Sinner|Matteo Berrettini|Lorenzo Musetti|Fabio Fognini
+Sport|Dove si sono svolte le Olimpiadi invernali del 2026?|Milano e Cortina|Torino|Bolzano e Trento|Roma
+Sport|Quanto dura una partita di calcio regolamentare?|90 minuti|80 minuti|100 minuti|60 minuti
+Sport|In quale sport si fa la "meta"?|Rugby|Pallavolo|Pallanuoto|Hockey
+Cinema|Chi ha diretto "La vita è bella"?|Roberto Benigni|Giuseppe Tornatore|Federico Fellini|Paolo Sorrentino
+Cinema|Quale film di Paolo Sorrentino ha vinto l'Oscar nel 2014?|La grande bellezza|Il divo|This Must Be the Place|È stata la mano di Dio
+Cinema|Chi ha diretto "La dolce vita"?|Federico Fellini|Michelangelo Antonioni|Luchino Visconti|Vittorio De Sica
+Cinema|In quale saga compare il personaggio di Darth Vader?|Star Wars|Star Trek|Il Signore degli Anelli|Matrix
+Cinema|Chi ha composto le musiche di "C'era una volta il West"?|Ennio Morricone|Nino Rota|Riz Ortolani|Nicola Piovani
+Cinema|Come si chiama il mago protagonista della saga di J.K. Rowling?|Harry Potter|Gandalf|Merlino|Frodo
+Cinema|In quale città è ambientato "Romeo e Giulietta"?|Verona|Venezia|Padova|Mantova
+Cinema|Chi interpreta Jack in "Titanic"?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp
+Cinema|Come si chiama il pesce pagliaccio del film Pixar?|Nemo|Dory|Marlin|Bruce
+Cinema|Quale attore è famoso per il personaggio di Fantozzi?|Paolo Villaggio|Alberto Sordi|Totò|Carlo Verdone
+Musica|Quale festival musicale si tiene ogni anno a Sanremo?|Festival della canzone italiana|Umbria Jazz|Festivalbar|Arena di Verona
+Musica|Chi ha composto "Le quattro stagioni"?|Antonio Vivaldi|Giuseppe Verdi|Giacomo Puccini|Gioachino Rossini
+Musica|Quale gruppo ha vinto l'Eurovision 2021?|Måneskin|Il Volo|Pinguini Tattici Nucleari|Negramaro
+Musica|Chi ha scritto l'opera "La traviata"?|Giuseppe Verdi|Giacomo Puccini|Gaetano Donizetti|Vincenzo Bellini
+Musica|Di quale città era Luciano Pavarotti?|Modena|Bologna|Parma|Reggio Emilia
+Musica|Quante corde ha una chitarra classica?|6|4|5|7
+Musica|Chi canta "Albachiara"?|Vasco Rossi|Luciano Ligabue|Zucchero|Eros Ramazzotti
+Musica|"Nel blu dipinto di blu" è conosciuta anche come…|Volare|Azzurro|Vola colomba|Il cielo in una stanza
+Musica|In quale teatro di Milano si va all'opera?|La Scala|La Fenice|San Carlo|Regio
+Musica|Chi ha scritto "Bohemian Rhapsody"?|Freddie Mercury|John Lennon|Mick Jagger|David Bowie
+Scienza|Qual è il pianeta più vicino al Sole?|Mercurio|Venere|Marte|Terra
+Scienza|Qual è la formula chimica dell'acqua?|H2O|CO2|O2|NaCl
+Scienza|Quante ossa ha circa un adulto umano?|206|150|300|412
+Scienza|Chi ha formulato la teoria della relatività?|Albert Einstein|Isaac Newton|Galileo Galilei|Niels Bohr
+Scienza|Qual è il pianeta più grande del sistema solare?|Giove|Saturno|Nettuno|Urano
+Scienza|A quanti gradi bolle l'acqua al livello del mare?|100 °C|90 °C|80 °C|120 °C
+Scienza|Quale gas respiriamo per vivere?|Ossigeno|Azoto|Elio|Anidride carbonica
+Scienza|Chi ha inventato la radio?|Guglielmo Marconi|Alessandro Volta|Antonio Meucci|Enrico Fermi
+Scienza|Qual è l'organo più grande del corpo umano?|La pelle|Il fegato|Il cervello|I polmoni
+Scienza|Quanti sono i continenti abitati, secondo la divisione più comune?|5|6|7|4
+Scienza|Quale animale è il mammifero più grande?|Balenottera azzurra|Elefante africano|Squalo balena|Giraffa
+Scienza|Da chi prende il nome la pila elettrica "voltaica"?|Alessandro Volta|Luigi Galvani|André-Marie Ampère|Michael Faraday
+Scienza|Quanti minuti servono alla luce del Sole per arrivare sulla Terra, circa?|8|1|30|60
+Scienza|Come si chiama il satellite naturale della Terra?|Luna|Titano|Europa|Phobos
+Arte|Chi ha dipinto la Gioconda?|Leonardo da Vinci|Michelangelo|Raffaello|Botticelli
+Arte|In quale museo di Firenze si trova "La nascita di Venere"?|Uffizi|Bargello|Palazzo Pitti|Accademia
+Arte|Chi ha scolpito il David di Firenze?|Michelangelo|Donatello|Bernini|Canova
+Arte|Chi ha dipinto "Notte stellata"?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí
+Arte|In quale città si trova il Colosseo?|Roma|Verona|Napoli|Milano
+Arte|Chi ha progettato la cupola del Duomo di Firenze?|Filippo Brunelleschi|Leon Battista Alberti|Giotto|Bramante
+Arte|"Il cenacolo" di Leonardo si trova a…|Milano|Firenze|Roma|Venezia
+Arte|In quale città si trova la Mole Antonelliana?|Torino|Genova|Milano|Bologna
+Lingua|Qual è il plurale di "uovo"?|Uova|Uovi|Uove|Uovoli
+Lingua|Chi è l'autore de "I promessi sposi"?|Alessandro Manzoni|Giovanni Verga|Ugo Foscolo|Giacomo Leopardi
+Lingua|Chi ha scritto "L'infinito"?|Giacomo Leopardi|Giosuè Carducci|Giovanni Pascoli|Ugo Foscolo
+Lingua|Chi ha scritto "Pinocchio"?|Carlo Collodi|Gianni Rodari|Edmondo De Amicis|Italo Calvino
+Lingua|Come si scrive correttamente?|Qual è|Qual'è|Qual é|Quale'è
+Lingua|Qual è il contrario di "generoso"?|Avaro|Gentile|Allegro|Coraggioso
+Varie|Quanti giorni ha un anno bisestile?|366|365|364|367
+Varie|Di che colore sono le strisce del tricolore, da sinistra?|Verde, bianco, rosso|Rosso, bianco, verde|Bianco, verde, rosso|Verde, rosso, bianco
+Varie|Quanti minuti ci sono in un'ora e mezza?|90|60|100|120
+Varie|Qual è il prefisso telefonico internazionale dell'Italia?|+39|+33|+49|+41
+Varie|Quante zampe ha un ragno?|8|6|10|12
+Varie|Quale animale è il simbolo di Roma nella leggenda di Romolo e Remo?|Lupa|Aquila|Leone|Orsa
+Varie|Quante carte ha un mazzo di carte napoletane?|40|52|32|54
+Varie|Nella briscola a due, quante carte ha in mano ogni giocatore?|3|5|4|7
+Varie|Qual è la moneta del Regno Unito?|Sterlina|Euro|Dollaro|Franco
+Varie|Quanti lati ha un esagono?|6|5|7|8
+Varie|Quale santo si festeggia il 4 ottobre ed è patrono d'Italia?|San Francesco|San Giuseppe|Sant'Antonio|San Gennaro
+Varie|In quale mese si festeggia la Festa della Repubblica?|Giugno|Aprile|Maggio|Novembre
+Varie|Qual è il colore che si ottiene mescolando blu e giallo?|Verde|Viola|Arancione|Marrone
+Varie|Quale casa automobilistica è nata a Torino nel 1899?|Fiat|Ferrari|Lamborghini|Maserati

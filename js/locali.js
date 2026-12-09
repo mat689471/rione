@@ -10,6 +10,7 @@ const CATS = [['bar', 'Bar / pub'], ['caffe', 'Caffè / pasticceria'], ['ristora
 const KINDS = [['evento', 'Evento'], ['quiz', 'Quiz'], ['sfida', 'Sfida'], ['musica', 'Musica dal vivo'], ['sport', 'Partita / sport']];
 const ST = {in_attesa: 'In attesa di approvazione', approvato: 'Approvato', rifiutato: 'Non approvato', sospeso: 'Sospeso'};
 const app = $('#app');
+let pendingR = (() => { const m = location.hash.match(/[#&]r=([A-Za-z0-9]{5})/); const v = location.hash.match(/[#&]v=([0-9a-f-]{36})/); return m ? {code: m[1].toUpperCase(), venue: v ? v[1] : ''} : null; })();
 let be = null, sb = null, session = null, feat = {}, venues = [], pos = null, sent = '', showForm = false, scrolled = false;
 
 function toast(m, err) { const t = document.createElement('div'); t.className = 'toast-p' + (err ? ' err' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
@@ -34,11 +35,12 @@ async function load() {
     if (error) throw error;
     const list = data || [];
     for (const v of list) if (v.status === 'approvato') {
-      const [sum, stats, offers, events] = await Promise.all([
+      const [red, sum, stats, offers, events] = await Promise.all([
+        feat.redeem ? be.rpc('venue_redemptions', {p_venue: v.id, p_days: 30}).catch(() => null) : null,
         be.rpc('venue_summary', {p_venue: v.id}), be.rpc('venue_stats', {p_venue: v.id, p_days: 14}),
         sb.from('venue_offers').select('*').eq('venue_id', v.id).order('created_at', {ascending: false}),
         sb.from('venue_events').select('*').eq('venue_id', v.id).order('starts_at', {ascending: false}).limit(20)]);
-      Object.assign(v, {sum, stats: stats || [], offers: offers.data || [], events: events.data || []});
+      Object.assign(v, {red, sum, stats: stats || [], offers: offers.data || [], events: events.data || []});
     }
     venues = list;
   } catch (e) { venues = []; toast(e.message || 'Errore', true); }
@@ -99,20 +101,20 @@ function panel(v) {
     <div class="num"><b>${s.returning_30d ?? 0}</b><span>tornati 2+ volte · 30 gg</span></div>
     <div class="num"><b>${s.claims_30d ?? 0}/${s.redeemed_30d ?? 0}</b><span>offerte riscattate/consegnate</span></div></div>
     <p class="small">Solo numeri aggregati: non vedi mai chi sono i giocatori. Con pochissime visite al giorno anche un numero può far intuire qualcosa: usali per capire l'andamento, non per identificare clienti.</p>
-    <span class="k mt">Convalida un codice offerta</span>
-    <div class="btnrow"><input id="cd-${v.id}" class="in" maxlength="5" placeholder="ABCDE" style="max-width:160px;text-transform:uppercase;font-family:var(--cond);font-size:22px;letter-spacing:.2em"><button class="btn sm" data-redeem="${v.id}">Convalida</button></div><div id="cr-${v.id}"></div>
+    ${redeemBlock(v)}
     <span class="k mt">Adesivo col QR</span>
     <div class="qrbox"><div class="qr">${qrSVG(url)}</div><div><div class="btnrow"><a class="btn sm" target="_blank" href="qr.html?t=${encodeURIComponent(v.qr_token)}&n=${encodeURIComponent(v.name)}">Stampa adesivo A6</a><button class="btn ghost sm" data-rotate="${v.id}">Rigenera QR</button></div>
       <p class="small">Il QR funziona solo a meno di 150 m dal locale, una volta ogni 20 ore per giocatore. Se qualcuno lo fotografa e lo diffonde, rigeneralo: il vecchio adesivo smette di funzionare.</p></div></div>
     <span class="k mt">Ultimi 14 giorni</span>
     ${v.stats.length ? `<table class="t"><tr><th>Giorno</th><th>Visite</th><th>Giocatori</th><th>Nuovi</th><th>Offerte</th><th>Consegnate</th></tr>${v.stats.map(r => `<tr><td>${fmtDay(r.day)}</td><td>${r.visits}</td><td>${r.players}</td><td>${r.new_players}</td><td>${r.claims}</td><td>${r.redeemed}</td></tr>`).join('')}</table>` : '<p class="small">Ancora nessuna visita verificata.</p>'}
     <span class="k mt">Offerte</span>
-    ${v.offers.map(o => `<div class="item"><div><b>${esc(o.title)}</b> · ${esc(o.reward || '')}<div class="small">${o.needs_people > 1 ? `servono ${o.needs_people} persone · ` : ''}${o.credits ? `+${o.credits} crediti · ` : ''}fino al ${fmtDT(o.valid_to)}${o.active ? '' : ' · <b>sospesa</b>'}</div></div><div class="btnrow"><button class="btn ghost sm" data-otog="${o.id}" data-on="${o.active ? 0 : 1}">${o.active ? 'Sospendi' : 'Riattiva'}</button><button class="btn txt sm" data-odel="${o.id}">Elimina</button></div></div>`).join('') || '<p class="small">Nessuna offerta.</p>'}
+    ${v.offers.map(o => `<div class="item"><div><b>${esc(o.title)}</b> · ${esc(o.reward || '')}<div class="small">${o.needs_people > 1 ? `servono ${o.needs_people} persone · ` : ''}${o.cost ? `<b>${o.cost} crediti</b> · ` : feat.redeem ? 'gratis · ' : ''}${!feat.redeem && o.credits ? `+${o.credits} crediti · ` : ''}fino al ${fmtDT(o.valid_to)}${o.active ? '' : ' · <b>sospesa</b>'}</div></div><div class="btnrow"><button class="btn ghost sm" data-otog="${o.id}" data-on="${o.active ? 0 : 1}">${o.active ? 'Sospendi' : 'Riattiva'}</button><button class="btn txt sm" data-odel="${o.id}">Elimina</button></div></div>`).join('') || '<p class="small">Nessuna offerta.</p>'}
     <details><summary class="lnk" style="cursor:pointer;margin:8px 0">+ Nuova offerta</summary>
       <div class="row2"><div class="fld"><label class="k">Titolo</label><input class="in" id="oT-${v.id}" maxlength="60" placeholder="Vieni con 3 amici"></div><div class="fld"><label class="k">Premio</label><input class="in" id="oR-${v.id}" maxlength="80" placeholder="Dessert gratis"></div></div>
       <div class="row2"><div class="fld"><label class="k">Quante persone insieme</label><select class="in" id="oN-${v.id}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''}>${n === 1 ? '1 (chiunque)' : n + ' (gruppo col QR)'}</option>`).join('')}</select></div>
         <div class="fld"><label class="k">Valida fino al</label><input class="in" type="date" id="oV-${v.id}" value="${new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)}"></div></div>
-      <div class="fld"><label class="k">Crediti di gioco extra (0-100)</label><input class="in" type="number" min="0" max="100" value="20" id="oC-${v.id}"></div>
+      ${feat.redeem ? `<div class="fld"><label class="k">Costo per il giocatore, in crediti (0 = gratis)</label><input class="in" type="number" min="0" max="5000" step="10" value="100" id="oC-${v.id}"><p class="small">Il giocatore spende i crediti guadagnati giocando e riceve un codice valido 15 minuti: tu lo convalidi dal telefono con un tap. Un caffè vale circa 80-150 crediti.</p></div>`
+        : `<div class="fld"><label class="k">Crediti di gioco extra (0-100)</label><input class="in" type="number" min="0" max="100" value="20" id="oC-${v.id}"></div>`}
       <button class="btn sm" data-onew="${v.id}" style="max-width:240px">Pubblica offerta</button></details>
     <span class="k mt">Eventi e serate</span>
     ${v.events.map(e => `<div class="item"><div><b>${esc(e.title)}</b> · ${esc((KINDS.find(k => k[0] === e.kind) || [, e.kind])[1])}<div class="small">${fmtDT(e.starts_at)}${e.ends_at ? ' → ' + fmtDT(e.ends_at) : ''}${e.details ? ' · ' + esc(e.details) : ''}</div></div><button class="btn txt sm" data-edel="${e.id}">Elimina</button></div>`).join('') || '<p class="small">Nessun evento.</p>'}
@@ -124,6 +126,66 @@ function panel(v) {
   </div>`;
   return h;
 }
+const STCH = {attivo: ['In attesa', 'wait'], usato: ['Consegnato', 'ok'], scaduto: ['Scaduto', 'no']};
+const hm = t => t ? new Date(t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) : '';
+function redeemBlock(v) {
+  if (!feat.redeem) return `<span class="k mt">Convalida un codice offerta</span>
+    <div class="btnrow"><input id="cd-${v.id}" class="in cdin" maxlength="5" placeholder="ABCDE" data-v="${v.id}"><button class="btn sm" data-redeem="${v.id}">Convalida</button></div><div id="cr-${v.id}"></div>`;
+  const r = v.red || {rows: [], used: 0, pending: 0};
+  return `<div class="redeem"><span class="k">Convalida un premio</span>
+    <p class="small">Il giocatore ti mostra un codice di 5 caratteri (o un QR). Scrivilo o scansionalo, controlla e tocca «Convalida».</p>
+    <div class="btnrow"><input id="cd-${v.id}" class="in cdin" data-v="${v.id}" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" inputmode="text"><button class="btn sm" data-check="${v.id}">Controlla</button>
+      ${'BarcodeDetector' in window ? `<button class="btn ghost sm" data-scan="${v.id}">Scansiona QR</button>` : ''}</div>
+    <div id="cr-${v.id}" aria-live="polite"></div>
+    <span class="k mt">Ultimi riscatti <span class="small">· ${r.used} consegnati, ${r.pending} in attesa (30 gg)</span></span>
+    ${r.rows.length ? `<table class="t"><tr><th>Ora</th><th>Codice</th><th>Offerta</th><th>Stato</th></tr>${r.rows.slice(0, 15).map(x => `<tr><td>${fmtDT(x.created_at)}</td><td><code>${esc(x.code)}</code></td><td>${esc(x.title)}${x.cost ? ` <span class="small">${x.cost} cr.</span>` : ''}</td><td><span class="st-chip ${STCH[x.state][1]}">${STCH[x.state][0]}${x.state === 'usato' ? ' ' + hm(x.redeemed_at) : ''}</span></td></tr>`).join('')}</table>
+    <p class="small">Lo storico non mostra mai chi ha riscattato: solo codice, offerta e orario.</p>` : '<p class="small">Ancora nessun riscatto.</p>'}</div>`;
+}
+async function checkCode(id, raw) {
+  const code = String(raw || '').trim().toUpperCase(), out = $('#cr-' + id);
+  if (code.length !== 5) return toast('Il codice ha 5 caratteri', true);
+  out.innerHTML = '<p class="small">Controllo…</p>';
+  try {
+    const r = await be.rpc('check_claim', {p_venue: id, p_code: code});
+    if (r.state === 'attivo') {
+      out.innerHTML = `<div class="res wait"><div class="rs-t">${esc(r.title)}</div><div>${esc(r.reward || '')}</div><div class="small">Codice <code>${esc(code)}</code> · valido ancora ${Math.floor(r.seconds_left / 60)}:${String(r.seconds_left % 60).padStart(2, '0')}</div>
+        <button class="btn big mt8" id="cf-${id}">Convalida · consegna il premio</button></div>`;
+      $('#cf-' + id).onclick = async () => {
+        $('#cf-' + id).disabled = true;
+        try { const x = await be.rpc('redeem_claim', {p_venue: id, p_code: code});
+          out.innerHTML = `<div class="res ${x.ok ? 'ok' : 'no'}"><div class="rs-t">${x.ok ? '✓ Convalidato' : esc(x.msg)}</div><div>${esc(x.title || '')}: ${esc(x.reward || '')}</div></div>`;
+          if (x.ok) { $('#cd-' + id).value = ''; setTimeout(load, 2500); } }
+        catch (e) { out.innerHTML = `<div class="res no">${esc(e.message)}</div>`; }
+      };
+    } else if (r.state === 'usato') out.innerHTML = `<div class="res no"><div class="rs-t">Già usato</div><div>${esc(r.title)} · consegnato alle ${hm(r.redeemed_at)}</div></div>`;
+    else if (r.state === 'scaduto') out.innerHTML = `<div class="res no"><div class="rs-t">Scaduto</div><div>${esc(r.title)} · il giocatore ha riavuto i crediti</div></div>`;
+    else out.innerHTML = `<div class="res no"><div class="rs-t">Codice non trovato</div><div class="small">Controlla le lettere (O e 0, I e 1 non si usano).</div></div>`;
+  } catch (e) { out.innerHTML = `<div class="res no">${esc(e.message)}</div>`; }
+}
+let scanStream = null;
+async function scan(id) {
+  const ov = document.createElement('div'); ov.className = 'scanov';
+  ov.innerHTML = '<video playsinline muted></video><div class="scanframe"></div><p>Inquadra il QR del giocatore</p><button class="btn">Chiudi</button>'; document.body.appendChild(ov);
+  const stop = () => { if (scanStream) scanStream.getTracks().forEach(t => t.stop()); scanStream = null; ov.remove(); };
+  ov.querySelector('button').onclick = stop;
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+    const vid = ov.querySelector('video'); vid.srcObject = scanStream; await vid.play();
+    const det = new BarcodeDetector({formats: ['qr_code']});
+    const loop = async () => {
+      if (!scanStream) return;
+      try {
+        const f = await det.detect(vid);
+        for (const x of f) {
+          const m = String(x.rawValue).match(/[#&]r=([A-Za-z0-9]{5})/) || String(x.rawValue).match(/^([A-Za-z0-9]{5})$/);
+          if (m) { stop(); $('#cd-' + id).value = m[1].toUpperCase(); return checkCode(id, m[1]); }
+        }
+      } catch (_) {}
+      setTimeout(loop, 250);
+    };
+    loop();
+  } catch (e) { stop(); toast('Fotocamera non disponibile: scrivi il codice a mano', true); }
+}
 function wire() {
   const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
   if ($('#lOut')) $('#lOut').onclick = async () => { await be.signOut(); session = null; venues = []; render(); };
@@ -131,12 +193,16 @@ function wire() {
   if ($('#rGeo')) $('#rGeo').onclick = geocode;
   if ($('#rMe')) $('#rMe').onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: 'la mia posizione'}; $('#rPos').textContent = `Posizione: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} · la mia posizione`; }, () => toast('Posizione non disponibile', true), {enableHighAccuracy: true, timeout: 15000}) : toast('GPS non disponibile', true);
   if ($('#rSend')) $('#rSend').onclick = register;
-  on('[data-redeem]', async b => {
+  on('[data-check]', b => checkCode(b.dataset.check, $('#cd-' + b.dataset.check).value));
+  on('[data-scan]', b => scan(b.dataset.scan));
+  on('[data-redeem]', async b => {          // vecchio flusso (server senza 006)
     const id = b.dataset.redeem, code = $('#cd-' + id).value.trim().toUpperCase(), out = $('#cr-' + id);
     if (code.length !== 5) return toast('Il codice ha 5 caratteri', true);
     try { const r = await be.rpc('redeem_claim', {p_venue: id, p_code: code}); out.innerHTML = `<div class="res ${r.ok ? 'ok' : 'no'}">${esc(r.msg)}${r.title ? ` · ${esc(r.title)}: ${esc(r.reward || '')}` : ''}</div>`; if (r.ok) setTimeout(load, 1500); }
     catch (e) { out.innerHTML = `<div class="res no">${esc(e.message)}</div>`; }
   });
+  document.querySelectorAll('.cdin').forEach(i => { i.onkeydown = e => { if (e.key === 'Enter') checkCode(i.dataset.v, i.value); }; i.oninput = () => { i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }; });
+  if (pendingR) { const p = pendingR; pendingR = null; const vid = venues.find(v => v.id === p.venue && v.status === 'approvato') || venues.find(v => v.status === 'approvato'); if (vid) { $('#cd-' + vid.id).value = p.code; checkCode(vid.id, p.code); } try { history.replaceState(null, '', location.pathname); } catch (_) {} }
   on('[data-rotate]', async b => {
     if (!confirm('Rigenerare il QR? Il vecchio adesivo smetterà subito di funzionare e dovrai stamparne uno nuovo.')) return;
     try { await be.rpc('rotate_venue_token', {p_venue: b.dataset.rotate}); toast('Nuovo QR pronto: stampa il nuovo adesivo'); load(); } catch (e) { toast(e.message, true); }
@@ -145,7 +211,8 @@ function wire() {
     const id = b.dataset.onew, t = $('#oT-' + id).value.trim(), r = $('#oR-' + id).value.trim();
     if (t.length < 3 || r.length < 2) return toast('Scrivi titolo e premio', true);
     const vt = $('#oV-' + id).value ? new Date($('#oV-' + id).value + 'T23:59:00').toISOString() : null;
-    const row = {venue_id: id, title: t, reward: r, needs_people: +$('#oN-' + id).value, credits: Math.max(0, Math.min(100, +$('#oC-' + id).value || 0))};
+    const row = {venue_id: id, title: t, reward: r, needs_people: +$('#oN-' + id).value};
+    if (feat.redeem) row.cost = Math.max(0, Math.min(5000, Math.round(+$('#oC-' + id).value || 0))); else row.credits = Math.max(0, Math.min(100, +$('#oC-' + id).value || 0));
     if (vt) row.valid_to = vt;
     const {error} = await sb.from('venue_offers').insert(row); if (error) return toast(error.message, true); toast('Offerta pubblicata'); load();
   });

@@ -1,0 +1,162 @@
+/* ===== Rione v3 — rifinitura grafica: ritmo, gerarchia, contrasto, stati vuoti, animazioni leggere ===== */
+:root{--mu:#a0a8d8;--card:#1f2652;--card2:#262e5c;--r:10px;--glow:0 6px 22px rgba(255,61,154,.32);--rise:cubic-bezier(.2,.8,.2,1)}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--pk);color:#1a1030}
+:focus-visible{outline:2px solid var(--cy,#56e0ff);outline-offset:2px;border-radius:4px}
+.in:focus-visible{outline:none}
+.opt{color:#8f97c9}
+.in::placeholder{color:#98a0d0}
+/* —— pannello e testata —— */
+@media (max-width:859px){#panel{border-radius:22px 22px 0 0;box-shadow:0 -12px 50px rgba(0,0,0,.55),0 -1px 0 rgba(255,111,181,.35)}}
+#handle{height:26px}#handle i{width:44px;height:5px;background:#4a5497}
+#hdr{padding:6px 16px 12px 18px}
+.av{border-radius:10px;box-shadow:0 0 0 2px rgba(255,111,181,.35)}
+.tag{border-radius:3px}
+.hbtn{width:44px;height:44px;margin-right:-8px;border-radius:50%}
+.hbtn:active{background:rgba(255,255,255,.06)}
+#body{padding:18px 18px 30px}
+#body.fresh>*{animation:rise .38s var(--rise) both}
+#body.fresh>*:nth-child(2){animation-delay:.04s}#body.fresh>*:nth-child(3){animation-delay:.08s}#body.fresh>*:nth-child(4){animation-delay:.12s}
+#body.fresh>*:nth-child(5){animation-delay:.16s}#body.fresh>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* —— tipografia —— */
+.h1{font-size:40px;margin:2px 0 14px;letter-spacing:.005em}
+.h2{margin:2px 0 8px}
+p{margin:0 0 12px}
+.mu.sm,.sm.mu{line-height:1.5}
+.k.mt{display:flex;align-items:center;gap:10px;margin:28px 0 12px;color:#b3bae6}
+.k.mt::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#3a4482,transparent)}
+.lnk{padding:6px 2px;min-height:32px}
+/* —— bottoni —— */
+.btn{border-radius:8px;box-shadow:var(--glow);transition:transform .12s,filter .15s,box-shadow .2s;min-height:54px}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+.btn:disabled{opacity:.42;box-shadow:none;filter:saturate(.5)}
+.btn.ghost{box-shadow:none;background:rgba(255,111,181,.06)}
+.btn.ghost:active{background:rgba(255,111,181,.16)}
+.btn.txt{box-shadow:none;min-height:44px}
+.btn.sm{min-height:46px;font-size:17px}
+.btn.coin{background:linear-gradient(180deg,#ffd75a,#ffc83d);color:#2a1d00;box-shadow:0 6px 18px rgba(255,200,61,.28)}
+.cn{width:15px;height:15px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6bf,#ffc83d 55%,#c58a0a);border:1.5px solid #8a5a00}
+.btn .cn{margin-right:-2px}
+.btn.gbtn{background:#fff;color:#1f1f1f;font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;box-shadow:0 2px 10px rgba(0,0,0,.35);border:1px solid #dadce0}
+.gl{flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--mu);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--ln)}
+.chipbtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:var(--pk)}
+.chipbtn:active{background:rgba(255,111,181,.16)}
+.kebab{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;color:var(--mu);display:inline-grid;place-items:center}
+.kebab:active{background:rgba(255,255,255,.08)}
+/* —— campi —— */
+.in{border-radius:8px;padding:13px 14px;background:#232b59}
+.in:focus{box-shadow:0 0 0 3px rgba(255,111,181,.18)}
+.in.otp{font-family:var(--cond);font-weight:800;font-size:34px;letter-spacing:.5em;text-align:center;padding:10px 0 10px .5em}
+.in.otp::placeholder{letter-spacing:.3em;color:#6d75a8}
+.fld{margin-bottom:18px}
+/* —— card e righe —— */
+.mi,.offer,.grp,.st,.lvcard,.wallet,.rw,.okbox,.warn,.proof,.num,.mcard2,.poke,.sp-offer{border-radius:var(--r)}
+.mi{background:var(--card);border:1px solid #2f3870;border-left-width:3px;padding:13px 14px;margin-bottom:10px;transition:background .15s,transform .12s}
+.mi:active{transform:scale(.985)}
+.mi-ic{border-radius:10px}
+.mi-t{font-size:23px}
+.offer{background:var(--card);border:1px solid #2f3870;border-left:3px solid var(--gold);padding:13px 14px;margin:10px 0;gap:14px}
+.offer>div:first-child{min-width:0}
+.offer b{font-size:16px;font-weight:650;display:block;margin-bottom:2px}
+.offer .btn{min-height:44px;font-size:17px;padding:0 16px;min-width:96px;box-shadow:none}
+.offer .btn.coin{box-shadow:0 4px 14px rgba(255,200,61,.25)}
+.cstc{color:var(--gold);font-weight:700}
+.sp-offer{padding:8px 10px;background:rgba(255,200,61,.08);border:1px solid rgba(255,200,61,.28)}
+.grp{background:linear-gradient(180deg,rgba(124,92,255,.13),rgba(124,92,255,.02));border-color:#3a4486;padding:16px}
+.mcard2{flex-direction:column;align-items:stretch;gap:10px;padding:12px;background:var(--card);border-color:#2f3870}
+.mc2-top{display:flex;align-items:center;gap:12px;position:relative}
+.mc2-top .dot{position:absolute;left:28px;top:26px}
+.mc2-acts{display:flex;align-items:center;gap:4px;flex:none}
+.mc2-role .rsel{width:100%;padding:9px 34px 9px 12px;font-size:14px}
+.mc2-role .rcust{width:100%;margin-top:6px}
+.role-tag{font-family:var(--cond);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--pk);border:1px solid rgba(255,111,181,.5);border-radius:3px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.mav{box-shadow:0 0 0 2px hsl(var(--h) 95% 65%),0 0 12px hsl(var(--h) 95% 60% / .45)}
+.me-row{margin:4px 0 16px}
+.okbox,.warn{padding:12px 14px;line-height:1.45}
+/* interruttore Fantasma */
+.ghostt{justify-content:space-between;padding:14px;border-radius:var(--r);background:var(--card);border-color:#2f3870;flex-direction:row-reverse;gap:14px}
+.ghostt input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:14px;background:#3a4482;position:relative;transition:background .2s;cursor:pointer}
+.ghostt input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s var(--rise);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ghostt input:checked{background:var(--pk2)}.ghostt input:checked::after{transform:translateX(18px)}
+.ghostt span{flex:1;line-height:1.35}
+/* statistiche e profilo */
+.lvcard,.st{background:var(--card);border:1px solid #2f3870}
+.st{padding:14px}
+.st b{font-size:32px;color:var(--tx)}
+.wallet{border-radius:var(--r)}
+/* —— stati vuoti —— */
+.empty{text-align:center;padding:28px 18px;margin:8px 0;color:var(--mu);border:1px dashed #3a4482;border-radius:14px;background:radial-gradient(ellipse at 50% 0,rgba(255,111,181,.09),transparent 70%)}
+.empty .ic.big{width:52px;height:52px;padding:12px;border-radius:50%;background:rgba(255,111,181,.12);color:var(--pk);opacity:1;margin-bottom:8px}
+.empty h3{margin:0 0 6px;font-family:var(--cond);font-weight:800;font-size:24px;text-transform:uppercase;color:var(--tx);letter-spacing:.02em}
+.empty p{margin:0 auto;max-width:30ch;line-height:1.5;font-size:14.5px}
+.empty.sm{padding:12px 0;border:0;background:none;text-align:left}
+/* skeleton */
+.skel{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,#232b59 25%,#2d3670 50%,#232b59 75%);background-size:200% 100%;animation:shim 1.3s infinite linear}
+.skel.l{height:34px;width:60%}.skel.b{height:64px;border-radius:10px}
+@keyframes shim{to{background-position:-200% 0}}
+/* —— account —— */
+.acct{border-radius:var(--r);background:var(--card);border:1px solid #2f3870;margin:0 0 16px;padding:0}
+.acct.guest{border-color:rgba(255,200,61,.5);background:linear-gradient(180deg,rgba(255,200,61,.09),rgba(255,200,61,.02))}
+.acct summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 14px;cursor:pointer;min-height:56px}
+.acct summary::-webkit-details-marker{display:none}
+.acct summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .2s}
+.acct[open] summary::after{transform:rotate(-135deg)}
+.acct summary .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,200,61,.16);color:var(--gold);flex:none}
+.acct summary b{display:block;font-size:16px}.acct summary small{display:block;color:var(--mu);font-size:13px}
+.acct>p,.acct>.svform,.acct>.btn{margin-left:14px;margin-right:14px}
+.acct>.svform{margin-bottom:6px}.acct>.btn{margin-bottom:10px;width:calc(100% - 28px)}
+.acct.saved{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13.5px;color:#c8ffe2;background:rgba(61,255,154,.07);border-color:rgba(61,255,154,.3);min-height:44px}
+.acct.saved .ic{color:#3dff9a}
+/* —— buono (ticket) —— */
+.clm{position:relative;background:#fff;color:#0c1129;border-radius:16px;padding:18px 16px 14px;margin:14px 0;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.clm::before,.clm::after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:var(--p1)}
+.clm::before{left:-11px}.clm::after{right:-11px}
+.clm .claimcode{background:none;margin:0 0 6px;padding:0;font-size:60px;line-height:1;letter-spacing:.22em;padding-left:.22em;color:#0c1129}
+.clm-qr{width:168px;height:168px;margin:12px auto 10px;padding:6px;border:2px dashed #c9cbe0;border-radius:12px}
+.clm-qr svg{width:100%;height:100%;display:block}
+.clm-t{display:flex;align-items:baseline;justify-content:center;gap:8px;border-top:2px dashed #c9cbe0;padding-top:12px;margin-top:6px}
+.clm-t span{font-family:var(--cond);font-weight:800;font-size:38px;line-height:1;font-variant-numeric:tabular-nums;color:#0c1129}
+.clm-t small{color:#666c96;font-size:12.5px}
+.clm.warn .clm-t span{color:#d9480f;animation:blink2 1s infinite}
+.clm.dead{filter:grayscale(1);opacity:.55}
+/* —— modali —— */
+.modal{background:rgba(8,10,25,.78)}
+.mbox{border-radius:22px 22px 0 0;border-top-width:2px;padding-top:26px;position:relative;animation:sheetUp .32s var(--rise)}
+.mbox::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:#4a5497}
+@media (min-width:860px){.mbox{border-radius:14px}.mbox::before{display:none}}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.toast{border-radius:999px;padding:11px 18px;background:rgba(26,32,66,.96);backdrop-filter:blur(8px)}
+/* —— onboarding —— */
+.ob-brand{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ob-brand img{border-radius:16px;box-shadow:0 0 28px rgba(255,111,181,.45)}
+.ob-brand .h1{font-size:54px;margin:0;text-shadow:0 0 26px rgba(255,111,181,.5)}
+.obl{gap:10px;margin:14px 0 20px;font-size:14px}
+.obl li{align-items:flex-start;gap:12px}
+.obl li i{width:38px;height:38px;border-radius:10px;background:rgba(255,111,181,.12);color:var(--pk);display:grid;place-items:center;flex:none}
+.obl li span{line-height:1.35;color:var(--mu)}.obl li b{display:block;color:var(--tx);font-size:15px;font-weight:650}
+/* —— navigazione —— */
+#nav{background:linear-gradient(180deg,#1c2347,#171d3d)}
+#nav button{position:relative;gap:4px;padding:10px 0 9px;font-size:12px;transition:color .15s}
+#nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--pk);box-shadow:0 0 12px var(--pk)}
+#nav button:active .ic{transform:scale(.88)}
+#nav .ic{transition:transform .12s}
+#nav .plus .ic{border-radius:6px}
+/* —— "Qui", chip, quiz —— */
+.herechip{border-radius:999px}
+.chip{border-radius:999px;padding:3px 10px}
+.poke{background:var(--card);border:1px solid #2f3870;padding:12px}
+.tabs{gap:22px}
+.tabs button{padding:10px 0}
+@media (prefers-reduced-motion:reduce){#body.fresh>*{animation:none}.skel{animation:none}}
+
+.ask-t{font-size:19px;font-weight:600;line-height:1.35;margin:0 0 6px;padding-top:4px}
+.ghostt span b{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:650}
+.ghostt span small{display:block;margin-top:3px;font-size:13px;line-height:1.4}
+.opencard{border-radius:var(--r);padding:16px;background:var(--card);border-color:#2f3870}
+.opencard .oc-h{font-size:21px;margin-bottom:8px}
+.opencard .btn{margin-top:4px}
+.two+.mu.sm,.two+p.mu,.grid2+p.mu{margin-top:12px}
+.mbox .two{margin-top:18px}

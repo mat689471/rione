@@ -41,7 +41,13 @@ export async function createSupabaseBackend(cfg) {
     // ---- account ----
     async session() { return unwrap(await sb.auth.getSession()).session; },
     onAuth(cb) { const {data} = sb.auth.onAuthStateChange((ev, session) => cb(ev, session)); return () => data.subscription.unsubscribe(); },
+    // email: il server manda un CODICE a 6 cifre (e, se il modello email lo prevede, anche un link). Il codice si inserisce nell'app: funziona anche dentro la TWA.
     async signInEmail(email) { return unwrap(await sb.auth.signInWithOtp({email, options: {emailRedirectTo: redirect(), shouldCreateUser: true}})); },
+    async signInCode(email, create = false) { return unwrap(await sb.auth.signInWithOtp({email, options: {shouldCreateUser: !!create}})); },   // accesso su un altro telefono
+    async verifyCode(email, token) { return unwrap(await sb.auth.verifyOtp({email, token: String(token).trim(), type: 'email'})); },
+    async saveEmail(email) { return unwrap(await sb.auth.updateUser({email})); },                                                              // ospite -> account con email (invia il codice)
+    async verifySave(email, token) { return unwrap(await sb.auth.verifyOtp({email, token: String(token).trim(), type: 'email_change'})); },
+    async linkGoogle() { return unwrap(await sb.auth.linkIdentity({provider: 'google', options: {redirectTo: redirect()}})); },             // ospite -> Google, stesso utente
     async signInAnon() { return unwrap(await sb.auth.signInAnonymously()); },
     async signInGoogle() { return unwrap(await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: redirect()}})); },
     async deleteAccount() { unwrap(await sb.rpc('delete_my_account')); try { await sb.auth.signOut(); } catch (_) {} },
@@ -81,6 +87,8 @@ export async function createSupabaseBackend(cfg) {
     rpc: async (fn, args) => unwrap(await sb.rpc(fn, args || {})),
     qrCheckin: (t, lat, lng) => api.rpc('qr_checkin', {p_token: t, p_lat: lat, p_lng: lng}),
     claimOffer: (id, lat, lng) => api.rpc('claim_offer', {p_offer: id, p_lat: lat, p_lng: lng}),
+    myClaims: () => api.rpc('my_claims'),
+    cancelClaim: id => api.rpc('cancel_claim', {p_claim: id}),
     blockUser: (u, h) => api.rpc('block_user', {p_user: u || null, p_handle: h || null}),
     unblockUser: u => api.rpc('unblock_user', {p_user: u}),
     myBlocks: () => api.rpc('my_blocks'),

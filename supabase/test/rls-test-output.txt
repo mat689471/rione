@@ -1,0 +1,107 @@
+schema "t" already exists, skipping
+OK (bloccato come previsto): select public.join_group_by_code('ZZZZZZ') -> Codice non valido
+--------------
+--- 1. posizioni live: solo il gruppo ---
+OK: Mattia vede la posizione di Giulia (stesso gruppo)
+----
+OK: Mattia NON vede la posizione di Luca (estraneo)
+----
+OK: Luca vede solo la propria posizione
+----
+OK: Luca vede solo il proprio profilo
+----
+OK: Luca non vede il gruppo
+----
+OK: group_overview di Luca è vuoto
+----
+OK (bloccato come previsto): insert into public.locations (user_id, lat, lng) values ('33333333-333 -> permission denied for table locations
+--------------
+OK (bloccato come previsto): update public.profiles set credits = 99999 where id = auth.uid() -> permission denied for table profiles
+--------------
+OK (bloccato come previsto): select public.set_member_role('11111111-1111-1111-1111-111111111111',  -> Non è nel tuo gruppo
+--------------
+OK (bloccato come previsto): insert into public.member_roles (owner_id, member_id, role) values (au -> new row violates row-level security policy for table "member_roles"
+--------------
+OK: Mattia vede Giulia come "moglie"
+----
+OK: Giulia vede Mattia come "marito"
+----
+--- 2. presenza nei posti ---
+OK: Mattia entra nel caffè (1 presente)
+----
+OK: Luca, non ancora dentro, non vede nessuno
+----
+OK: Luca, non dentro, non legge la tabella presenze
+----
+OK (bloccato come previsto): select public.checkin('omt:caffe-gambrinus', 'x', 'caffe', 44.0344, 10 -> Troppo lontano dal posto (965 m)
+--------------
+OK: Luca dentro: who_is_here mostra 2 persone (lui + Mattia)
+----
+OK: Mattia appare a Luca solo come nickname+avatar (niente id, niente ruolo)
+----
+OK: Luca legge dalla tabella solo la propria riga presenza
+----
+OK: Luca, anche se co-presente, non legge coordinate di nessuno
+----
+OK: Luca non legge il profilo di Mattia
+----
+OK: Utente lontano (Milano) non vede chi c'è nel caffè
+----
+OK: Mattia vede 2 presenti
+----
+OK: Mattia vede Luca come estraneo (solo nickname)
+----
+OK: Mattia non legge la riga presenza di Luca
+----
+--- 3. bonus di gruppo e crediti lato server ---
+OK: Mattia da solo (Luca è estraneo): moltiplicatore gruppo ×1
+----
+OK (bloccato come previsto): select public.award_credits('omt:caffe-gambrinus', 44.03445, 10.14075) -> Già fatta: riprova fra 20 ore
+--------------
+OK: Giulia con Mattia nel caffè: ×2 (30 → 60 crediti)
+----
+OK: Giulia vede Mattia nel posto come "marito"
+----
+OK (bloccato come previsto): select public.award_credits('omt:altro-posto', 44.03447, 10.14070) -> Prima entra nel posto (check-in)
+--------------
+OK (bloccato come previsto): select public.award_credits('omt:caffe-gambrinus', 44.0500, 10.1600) -> Troppo lontano dal posto (2317 m)
+--------------
+OK: Luca (estraneo) non prende il bonus del gruppo Ricci
+----
+OK: Crediti di Luca aggiornati dal server: 30
+----
+--- 4. modalità Fantasma ---
+OK: Giulia Fantasma: Mattia non vede più la sua posizione
+----
+OK: Giulia Fantasma: non compare in "chi c'è"
+----
+OK: Giulia Fantasma: invisibile anche agli estranei
+----
+--- 5. missioni di gruppo ---
+OK (bloccato come previsto): select public.complete_group_mission('01234b87-2ccf-4197-97f3-93117ea7 -> Non puoi completare una missione creata da te
+--------------
+OK: Luca non vede le missioni del gruppo
+----
+OK (bloccato come previsto): insert into public.missions (group_id, created_by, title) select gen_r -> new row violates row-level security policy for table "missions"
+--------------
+OK: Mattia completa la missione di gruppo (2 membri nel posto): +40
+----
+OK (bloccato come previsto): select public.complete_group_mission('01234b87-2ccf-4197-97f3-93117ea7 -> Già completata
+--------------
+--- 6. uscita e scadenza della presenza ---
+OK: Mattia si allontana di ~1 km: esce automaticamente dal posto
+----
+OK: Dopo l'uscita/scadenza (30 min) Luca non vede più nessuno del gruppo
+----
+OK: Dopo checkout who_is_here è vuoto
+----
+--- 7. utente anonimo (non loggato) ---
+OK (bloccato come previsto): select * from public.locations -> permission denied for table locations
+--------------
+OK (bloccato come previsto): select * from public.place_presence -> permission denied for table place_presence
+--------------
+OK (bloccato come previsto): select public.who_is_here() -> permission denied for function who_is_here
+--------------
+OK: Anonimo legge solo gli sponsorizzati attivi (1 demo)
+----
+=== TUTTI I TEST RLS SUPERATI ===

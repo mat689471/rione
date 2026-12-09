@@ -219,7 +219,7 @@ function creditNote(full, placeId, venue) {
 const venueInfo = pl => {
   const v = pl.venue ? pl : (sponsoredList.find(x => x.id === pl.id && x.venue) || null);
   if (!v) return '';
-  const offers = (v.offers || []).map(o => `<div class="sp-offer"><b>${esc(o.title)}</b> ${esc(o.reward || '')}${o.needs_people > 1 ? ` · venite in ${o.needs_people}` : ''}</div>`).join('');
+  const offers = (v.offers || []).map(o => `<div class="sp-offer"><b>${esc(o.title)}</b> ${esc(o.reward || '')}${o.needs_people > 1 ? ` · venite in ${o.needs_people}` : ''}${o.cost ? ` · <span class="cstc">${o.cost} crediti</span>` : ''}</div>`).join('');
   const evs = (v.events || []).slice(0, 2).map(e => `<div class="sp-offer ev"><b>${esc(e.title)}</b> ${new Date(e.starts_at).toLocaleString('it-IT', {weekday: 'short', hour: '2-digit', minute: '2-digit'})}</div>`).join('');
   return `${offers}${evs}<p class="mu sm qrhint">${ic('target', 'sm')} Al bancone c'è l'adesivo Rione: inquadra il QR con la fotocamera per il check-in.</p>`;
 };
@@ -727,7 +727,9 @@ function render() {
   const keep = body.dataset.view === key ? body.scrollTop : 0;
   renderHdr();
   body.innerHTML = V[view]();
+  const changed = body.dataset.view !== key;
   body.dataset.view = view + (detailId || '');
+  if (changed) { body.classList.add('fresh'); clearTimeout(body._fr); body._fr = setTimeout(() => body.classList.remove('fresh'), 700); }
   body.scrollTop = keep;
   $('#foot').innerHTML = F[view] ? F[view]() : '';
   const navOn = view === 'detail' ? 'list' : view === 'here' ? 'group' : view;
@@ -809,7 +811,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('
 function ask(text, ok = 'Conferma', danger) {
   return new Promise(res => {
     let v = false;
-    modal(`<div class="h2">${esc(text)}</div><div class="two mt"><button class="btn ghost sm" data-act="modalClose">Annulla</button><button class="btn sm ${danger ? 'danger' : ''}" id="askOk" ${danger ? 'style="background:var(--bad)"' : ''}>${esc(ok)}</button></div>`, {onClose: () => res(v)});
+    modal(`<p class="ask-t">${esc(text)}</p><div class="two mt"><button class="btn ghost sm" data-act="modalClose">Annulla</button><button class="btn sm ${danger ? 'danger' : ''}" id="askOk" ${danger ? 'style="background:var(--bad)"' : ''}>${esc(ok)}</button></div>`, {onClose: () => res(v)});
     $('#askOk').onclick = () => { v = true; closeModal(); };
   });
 }
@@ -1083,15 +1085,15 @@ function readHash() {
 /* ================= ONBOARDING ================= */
 function onboarding() {
   return new Promise(res => {
-    modal(`<div class="k">Benvenuto in</div><div class="h1 pk" style="font-size:52px">Rione</div>
+    modal(`<div class="ob-brand"><img src="icons/icon-192.png" alt="" width="56" height="56"><div><div class="k">Benvenuto in</div><div class="h1 pk">Rione</div></div></div>
       <p class="mu">Il tuo quartiere diventa un open world. Vai nei posti veri e completa missioni per guadagnare crediti. Nei locali aderenti fai check-in col QR al bancone: crediti pieni, offerte, quiz a squadre e sfide con chi è lì.</p>
-      <ul class="obl"><li>${ic('pin', 'sm')} Missioni nei posti intorno a te</li><li>${ic('users', 'sm')} Gruppi con amici e famiglia, quiz e classifiche</li><li>${ic('share', 'sm')} Missioni da mandare a chi vuoi, con premi</li></ul>
+      <ul class="obl"><li><i>${ic('pin')}</i><span><b>Missioni nei posti veri</b>bar, parchi, negozi: arrivi e incassi crediti</span></li><li><i>${ic('users')}</i><span><b>Gruppi e quiz nei locali</b>crediti doppi insieme, sfide, classifiche</span></li><li><i>${ic('share')}</i><span><b>Premi dai locali</b>spendi i crediti in offerte vere al bancone</span></li></ul>
       <div class="fld"><label class="k" for="obN">Come ti chiamano?</label><input class="in" id="obN" maxlength="24" placeholder="Il tuo nome o soprannome" value="${esc(S.me.name)}"></div>
       <button class="btn" id="obOk">Inizia</button>`, {onClose: res, locked: true});
     const ok = () => {
       const n = $('#obN').value.trim(); if (!n) { $('#obN').focus(); return; }
       S.me.name = n;
-      save(); closeModal(); render(); SFX.unlock();
+      save(); closeModal(); render(); SFX.unlock(); if (MP.MP.enabled) MP.autoGuest();
     };
     $('#obOk').onclick = ok;
     $('#mbox').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
@@ -1255,6 +1257,6 @@ const mpCtx = {
 };
 // modalità demo spenta: niente missioni sul locale finto
 if (!S.settings.demo) S.placeMissions = S.placeMissions.filter(pm => !pm.demo);
-MP.initMP(mpCtx).then(on => { if (on) { render(); if (location.hash === '' && MP.MP.pendingJoin) go('group'); } });
+MP.initMP(mpCtx).then(on => { if (on) { render(); if (location.hash === '' && MP.MP.pendingJoin) go('group'); if (S.me.name) MP.autoGuest(); } });
 // API di debug per i test automatici (nessun effetto in uso normale)
 window.__missioni = {S, get map() { return map; }, get ready() { return mapReady; }, refreshContracts, completePlace, selectPlace, selectPlaceMission, fx, visiblePlaces, render, go, MP: MP.MP, mpRefresh: MP.refresh, get userPos() { return userPos; }, get view() { return view; }, hereRefresh: () => refreshHere(true), loadSponsored, get sponsored() { return sponsoredList; }};

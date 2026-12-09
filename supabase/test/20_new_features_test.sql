@@ -215,5 +215,5 @@ select t.ok(public.my_open() is null, 'my_open vuoto');
 select public.delete_my_account() \g /dev/null
 reset role;
 select t.ok((select count(*) from public.venues where id = :'vid') = 0 and (select count(*) from public.venue_offers where venue_id = :'vid') = 0, 'account del locale cancellato: locale, offerte ed eventi spariscono');
-select t.ok((public.app_features()->>'v')::int = 5, 'app_features = 5');
+select t.ok((public.app_features()->>'v')::int >= 5, 'app_features >= 5');
 \echo '=== TUTTI I TEST 003-005 SUPERATI ==='

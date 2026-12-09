@@ -22,6 +22,20 @@ export function features() {
   return featP;
 }
 
+// Provider di accesso attivi sul progetto (Google sì/no): endpoint pubblico di GoTrue. Se non risponde, Google resta nascosto.
+let provP = null;
+export function authProviders() {
+  if (!provP) provP = (async () => {
+    const c = cfg(); if (!hasCloud()) return {};
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await fetch(`${c.supabaseUrl}/auth/v1/settings`, {headers: {apikey: c.anonKey}, signal: ctl.signal});
+      const j = await r.json(); return {google: !!(j.external && j.external.google), email: !(j.external && j.external.email === false), anonymous: j.external ? j.external.anonymous_users !== false : true};
+    } catch (_) { return {}; } finally { clearTimeout(t); }
+  })();
+  return provP;
+}
+
 let cache = {key: '', at: 0, list: []};
 export async function listVenues(bbox) {
   const f = await features();

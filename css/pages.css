@@ -40,3 +40,26 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .toast-p{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1129;border:1px solid var(--ln);padding:10px 16px;z-index:50;font-size:14px}
 .toast-p.err{border-color:var(--bad)}
 footer.pf{margin-top:40px;font-size:13px;color:var(--mu)}
+
+/* ===== Rione v3: rifinitura pagine statiche + convalida premi ===== */
+.box,.card,.priv,.ex,.num{border-radius:10px}
+.card{padding:20px}.in{border-radius:8px;min-height:48px}
+.btn{border-radius:8px}
+.btn.big{min-height:60px;font-size:22px;width:100%}
+.mt8{margin-top:8px}
+.redeem{margin:6px 0 18px;padding:16px;border:1px solid rgba(255,200,61,.35);border-radius:12px;background:linear-gradient(180deg,rgba(255,200,61,.07),transparent)}
+.cdin{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.3em;text-transform:uppercase;text-align:center;max-width:190px;min-height:56px}
+.btnrow .btn{min-height:56px}
+.res{border-radius:10px;padding:14px 16px;border:1px solid transparent}
+.res .rs-t{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.03em;line-height:1.05;margin-bottom:2px}
+.res.wait{background:rgba(255,200,61,.1);border-color:rgba(255,200,61,.5);color:#fff1c2}
+.res.ok{border-color:rgba(94,242,176,.5)}.res.no{border-color:rgba(255,107,125,.5)}
+.st-chip.wait{background:#ffc83d}.st-chip.ok{background:var(--ok)}.st-chip.no{background:#59607f;color:#e7e9fb}
+.t td code{font-weight:700;letter-spacing:.12em;color:#ffd75e}
+.scanov{position:fixed;inset:0;z-index:100;background:#05060f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.scanov video{width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000}
+.scanframe{position:absolute;width:min(62vw,260px);aspect-ratio:1;border:3px solid var(--pk);border-radius:18px;box-shadow:0 0 0 100vmax rgba(5,6,15,.55),0 0 24px var(--pk);pointer-events:none;margin-top:-80px}
+.scanov p{color:#d6daff;margin:0}
+.toast-p{border-radius:999px;background:rgba(26,32,66,.96)}
+:focus-visible{outline:2px solid #56e0ff;outline-offset:2px}
+.small{color:#a0a8d8}

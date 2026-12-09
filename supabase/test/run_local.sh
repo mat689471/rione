@@ -11,3 +11,4 @@ for f in migrations/0*.sql; do $P -d missioni -v ON_ERROR_STOP=1 -f $f 2>&1 | gr
 for f in migrations/0*.sql; do $P -d missioni -v ON_ERROR_STOP=1 -f $f 2>&1 | grep -v NOTICE || true; done   # idempotenza
 $P -d missioni -f test/10_rls_test.sql 2>&1 | grep -E "NOTICE|SUPERATI|ERROR|FALLITO|^---" | sed 's/^psql:[^:]*:[0-9]*: //; s/^NOTICE:  //'
 $P -d missioni -f test/20_new_features_test.sql 2>&1 | grep -E "NOTICE|SUPERATI|ERROR|FALLITO|^---" | sed 's/^psql:[^:]*:[0-9]*: //; s/^NOTICE:  //'
+$P -d missioni -f test/30_redeem_test.sql 2>&1 | grep -E "NOTICE|SUPERATI|ERROR|FALLITO|^---" | sed 's/^psql:[^:]*:[0-9]*: //; s/^NOTICE:  //'
