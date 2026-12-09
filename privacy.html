@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<title>Rione · Informativa sulla privacy</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0c1129;color:#eef0ff;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:34px;letter-spacing:.02em;margin:0 0 4px;color:#ff6fb5;text-transform:uppercase}
+h2{font-size:19px;margin:30px 0 6px;color:#ff6fb5}
+p,li{color:#d3d7f5} a{color:#ff6fb5} small{color:#8f97c9}
+table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid #343d75;padding:7px 9px;text-align:left;vertical-align:top} th{background:#1a2042}
+</style>
+</head>
+<body>
+<main>
+<h1>Rione</h1>
+<p><small>Informativa sulla privacy · aggiornata al 9 dicembre 2026</small></p>
+
+<h2>Chi siamo</h2>
+<p>Rione (già «Missioni») è un gioco con missioni nei posti reali, sviluppato da Mattia Ricci (persona fisica, Italia), titolare del trattamento. Per qualsiasi richiesta sui tuoi dati apri una segnalazione su <a href="https://github.com/mat689471/rione/issues">github.com/mat689471/rione/issues</a> (non scrivere dati personali nella segnalazione: ti risponderemo chiedendo come contattarti in privato).</p>
+
+<h2>Quali dati raccogliamo</h2>
+<table>
+<tr><th>Dato</th><th>Perché</th><th>Quando</th></tr>
+<tr><td>Nickname e avatar</td><td>Mostrarti agli altri giocatori</td><td>Quando crei il profilo giocatore</td></tr>
+<tr><td>Indirizzo email</td><td>Accesso con link via email (nessuna password)</td><td>Solo se scegli l'accesso con email</td></tr>
+<tr><td>Identificativo anonimo dell'account</td><td>Tenere crediti e gruppi sul tuo telefono</td><td>Se scegli «Gioca subito senza email»</td></tr>
+<tr><td>Posizione precisa (GPS)</td><td>Verificare che sei vicino a un posto per le missioni e i crediti; mostrare dove sei ai membri del tuo gruppo</td><td>Solo con l'app aperta e dopo il tuo consenso. Si conserva solo l'ultima posizione, non lo storico. «Modalità Fantasma» la nasconde a tutti</td></tr>
+<tr><td>Posto in cui sei «dentro»</td><td>Mostrare chi c'è in quel posto in questo momento</td><td>Quando entri in un posto; scade dopo 30 minuti senza segnale. Gli estranei vedono solo nickname e avatar, mai la tua posizione</td></tr>
+<tr><td>Gruppi, ruoli, missioni di gruppo</td><td>Far funzionare il gioco di gruppo</td><td>Quando li crei o ci entri. I ruoli («fratello», «amica»…) li vede solo chi li ha assegnati</td></tr>
+<tr><td>Crediti e cronologia dei crediti (posto, data, coordinate del completamento)</td><td>Assegnare i crediti ed evitare abusi</td><td>Ogni volta che completi una missione</td></tr>
+<tr><td>Check-in nei locali (locale, ora, distanza, se hai usato il QR)</td><td>Dare i crediti pieni col QR, limitare gli abusi (massimo di check-in e crediti al giorno), dare al locale numeri aggregati</td><td>Quando entri in un posto o inquadri il QR al bancone</td></tr>
+<tr><td>Quiz e classifiche del locale (risposte, punteggio)</td><td>Far funzionare i quiz e il «Re del locale» settimanale</td><td>Quando giochi a un quiz in un locale</td></tr>
+<tr><td>«Aperto a conoscere»: frase breve, interessi, dichiarazione di maggiore età</td><td>Farti vedere SOLO da chi è nello stesso locale e ha attivato anche lui la modalità</td><td>Solo se la attivi; si spegne da sola quando esci dal locale o dopo 3 ore e la frase viene cancellata</td></tr>
+<tr><td>Saluti e sfide</td><td>Avvisare l'altra persona; non esiste una chat libera</td><td>Quando saluti o sfidi qualcuno</td></tr>
+<tr><td>Blocchi e segnalazioni (chi, motivo, testo facoltativo, nickname e frase al momento della segnalazione)</td><td>Sicurezza: nascondere le persone bloccate ovunque e permettere a un moderatore di intervenire</td><td>Quando blocchi o segnali qualcuno</td></tr>
+<tr><td>Per i locali: nome, indirizzo, posizione, referente, telefono o email</td><td>Verificare e approvare il locale, contattarlo. I contatti non sono mostrati nell'app</td><td>Quando un locale aderisce da locali.html</td></tr>
+</table>
+<p>Non raccogliamo contatti della rubrica, foto, microfono, identificativi pubblicitari. Non usiamo pubblicità né strumenti di analisi o tracciamento. Non vendiamo i dati.</p>
+
+<h2>Con chi li condividiamo</h2>
+<ul>
+<li><b>Membri del tuo gruppo</b>: nickname, avatar, ruolo, ultima posizione e posto in cui sei, salvo Modalità Fantasma.</li>
+<li><b>Altri giocatori nello stesso posto</b>: solo nickname e avatar e il fatto che sei lì (e il punteggio, se giochi a un quiz o sei nella classifica del locale). Non ricevono il tuo identificativo: per segnalarti o bloccarti usano un codice anonimo che cambia ogni giorno.</li>
+<li><b>Chi ha attivato «Aperto a conoscere» nello stesso locale</b>, solo se l'hai attivato anche tu: nickname, avatar, frase e interessi. Mai la posizione, mai foto.</li>
+<li><b>I locali aderenti</b>: SOLO numeri aggregati (visite verificate al giorno, giocatori unici, nuovi e di ritorno, offerte riscattate). Non vedono chi sei. Quando riscatti un'offerta il locale vede solo il codice e l'offerta.</li>
+<li><b>Il moderatore</b> (il titolare): vede le segnalazioni e chi le ha fatte, per decidere se sospendere un account.</li>
+<li><b>Supabase</b> (fornitore del database e dell'accesso, server in Unione Europea, Francoforte): conserva i dati sopra elencati per nostro conto.</li>
+<li><b>OpenFreeMap</b> (mappa): riceve il tuo indirizzo IP e le tessere della mappa che guardi, non il tuo account.</li>
+<li><b>OpenStreetMap Nominatim</b>: riceve il testo che scrivi nella ricerca di un indirizzo, solo quando premi Invio.</li>
+<li><b>GitHub Pages</b> (che ospita l'app) può registrare l'indirizzo IP delle richieste, come ogni sito web.</li>
+</ul>
+
+<h2>Quanto li conserviamo</h2>
+<p>Finché mantieni l'account. L'ultima posizione si sovrascrive a ogni aggiornamento; la presenza in un posto scade dopo 30 minuti. Quando elimini l'account cancelliamo profilo, posizione, presenza, appartenenza ai gruppi, ruoli, missioni e cronologia crediti.</p>
+
+<h2 id="elimina-account">Come cancellare l'account e i dati</h2>
+<p>Nell'app: scheda <b>Gruppo → Elimina il mio account e i miei dati</b>. La cancellazione è immediata e definitiva. Se non riesci ad accedere all'app, apri una segnalazione al link sopra e cancelleremo l'account entro 30 giorni. Una volta cancellato, i dati salvati solo sul tuo telefono (missioni personali, impostazioni) restano nel browser/app e si azzerano da Profilo → «Azzera tutto» o cancellando i dati dell'app. Con l'account spariscono anche check-in, quiz, saluti, blocchi, «Aperto a conoscere» e gli eventuali locali registrati. Le segnalazioni restano per la sicurezza degli altri, ma senza il collegamento al tuo account (solo il nickname del momento).</p>
+
+<h2>I tuoi diritti</h2>
+<p>Hai diritto di accedere ai dati, correggerli, cancellarli, limitarne il trattamento, ottenerne copia e opporti (artt. 15-22 GDPR). Puoi revocare in ogni momento il permesso di posizione dalle impostazioni del telefono: il gioco funziona in «modalità prova», senza crediti verificati. Puoi presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
+
+<h2>Base giuridica</h2>
+<p>Esecuzione del servizio che richiedi (art. 6.1.b GDPR) e il tuo consenso per la posizione (art. 6.1.a).</p>
+
+<h2>Minori</h2>
+<p>Rione non è pensata per chi ha meno di 16 anni. «Aperto a conoscere» è riservato ai maggiorenni (dichiarazione all'attivazione); si possono segnalare profili che sembrano di minorenni.</p>
+
+<h2>Modifiche</h2>
+<p>Se questa informativa cambia, aggiorneremo la data in alto e, per le modifiche importanti, lo segnaleremo nell'app.</p>
+<p><a href="./">← Torna a Rione</a></p>
+</main>
+</body>
+</html>

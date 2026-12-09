@@ -1,0 +1,42 @@
+/* pagine statiche: locali.html, admin.html (scorrono, niente mappa) */
+html,body{overflow:auto;height:auto;min-height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2060 0,transparent 60%),var(--bg)}
+.wrap{max-width:880px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:10px}
+.logo{font-family:var(--cond);font-weight:800;font-size:30px;letter-spacing:.05em;text-transform:uppercase;color:var(--pk);text-decoration:none}
+.hero{padding:26px 0 8px}
+.hero h1{font-family:var(--cond);font-weight:800;font-size:clamp(38px,7vw,60px);line-height:.95;margin:0 0 12px;text-transform:uppercase;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--pk)}
+.lead{font-size:18px;line-height:1.5;color:#d6daff;max-width:640px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.box{background:var(--p1);border:1px solid var(--ln);padding:16px}
+.box h3{font-family:var(--cond);font-weight:800;font-size:22px;letter-spacing:.04em;margin:0 0 6px;text-transform:uppercase}
+.box p{margin:0;color:#c9ceff;font-size:14.5px;line-height:1.5}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pk);color:#1a1030;font-family:var(--cond);font-weight:800;font-size:18px;margin-bottom:8px}
+h2.sec{font-family:var(--cond);font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.03em;margin:34px 0 8px}
+.ex{border-left:3px solid var(--gold,#ffc83d);padding:8px 12px;background:rgba(255,200,61,.07);margin:8px 0;font-size:15px}
+.priv{border-left:3px solid var(--ok);background:rgba(94,242,176,.06);padding:12px 14px;font-size:14.5px;line-height:1.5}
+.card{background:var(--p1);border:1px solid var(--ln);padding:18px;margin:14px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.fld{margin:0 0 12px}
+.in{width:100%;min-height:46px;padding:10px 12px;background:var(--fl);border:1px solid var(--ln);border-radius:2px}
+textarea.in{min-height:70px}
+.k{font-family:var(--cond);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--mu);display:block;margin-bottom:5px}
+.st-chip{display:inline-block;font-family:var(--cond);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:14px;padding:3px 10px;background:#ffb84d;color:#1a1030}
+.st-chip.approvato{background:var(--ok)}.st-chip.rifiutato,.st-chip.sospeso{background:var(--bad)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.num{background:var(--p2);padding:10px}.num b{display:block;font-family:var(--cond);font-weight:800;font-size:30px}.num span{font-size:12.5px;color:var(--mu)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th,.t td{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:right}.t th:first-child,.t td:first-child{text-align:left}
+.t th{font-family:var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-size:13px}
+.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qrbox .qr{width:150px;height:150px;background:#fff;padding:6px}.qrbox .qr svg{width:100%;height:100%}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .btn{width:auto;padding:0 18px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14.5px}
+.item .btn{width:auto;min-height:36px;font-size:14px;padding:0 12px}
+.res{padding:10px 12px;margin-top:8px;font-weight:600}.res.ok{background:rgba(94,242,176,.15);color:#c8ffe2}.res.no{background:rgba(255,107,125,.15);color:#ffd0d6}
+.small{font-size:13px;color:var(--mu);line-height:1.5}
+.toast-p{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c1129;border:1px solid var(--ln);padding:10px 16px;z-index:50;font-size:14px}
+.toast-p.err{border-color:var(--bad)}
+footer.pf{margin-top:40px;font-size:13px;color:var(--mu)}

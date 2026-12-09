@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Rione",
+  "short_name": "Rione",
+  "description": "Il tuo quartiere diventa un open world: missioni nei posti veri, crediti, gruppi e quiz nei locali.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1129",
+  "theme_color": "#0c1129",
+  "categories": [
+    "games",
+    "lifestyle",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
